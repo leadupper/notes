@@ -2143,46 +2143,76 @@
         return out;
       }
 
+      let renderToken = 0;
+
       function renderOverlayEditor(text) {
+        const myToken = ++renderToken;
         const lines = text.split('\n');
         const total = lines.length;
         updateGutterWidth(total);
         const curLine = text.substring(0, editor.selectionStart).split('\n').length;
-        const out = new Array(total);
         let mode = activeLang;
         const doHighlight = state.syntaxEnabled && activeLang !== 'txt';
-        const lineStarts = new Array(total);
-        let offset = 0;
-        for (let k = 0; k < total; k++) { lineStarts[k] = offset; offset += lines[k].length + 1; }
         const isHtml = activeLang === 'html';
+        const hasSearch = searchBar.classList.contains('active') && !!searchInput.value;
 
-        for (let i = 0; i < total; i++) {
-          const raw = lines[i];
-          const lineNo = i + 1;
-          let lineLang = mode;
-          if (isHtml) {
-            if (/<style\b[^>]*>/i.test(raw)) {
-              lineLang = 'html';
-              if (!/<\/style>/i.test(raw)) mode = 'css';
-            } else if (/<\/style>/i.test(raw)) {
-              lineLang = 'html';
-              mode = 'html';
-            } else if (/<script\b[^>]*>/i.test(raw)) {
-              lineLang = 'html';
-              if (!/<\/script>/i.test(raw)) mode = 'js';
-            } else if (/<\/script>/i.test(raw)) {
-              lineLang = 'html';
-              mode = 'html';
+        const buildChunk = (start, end, lineOffsetStart) => {
+          const buf = new Array(end - start);
+          let localOffset = lineOffsetStart;
+          for (let i = start; i < end; i++) {
+            const raw = lines[i];
+            const lineNo = i + 1;
+            let lineLang = mode;
+            if (isHtml) {
+              if (/<style\b[^>]*>/i.test(raw)) {
+                lineLang = 'html';
+                if (!/<\/style>/i.test(raw)) mode = 'css';
+              } else if (/<\/style>/i.test(raw)) {
+                lineLang = 'html';
+                mode = 'html';
+              } else if (/<script\b[^>]*>/i.test(raw)) {
+                lineLang = 'html';
+                if (!/<\/script>/i.test(raw)) mode = 'js';
+              } else if (/<\/script>/i.test(raw)) {
+                lineLang = 'html';
+                mode = 'html';
+              }
             }
+            let body = raw ? (doHighlight ? highlightLine(raw, lineLang) : escapeHtml(raw)) : '\u200b';
+            if (raw && hasSearch) {
+              body = applySearchMarks(raw, body, i, localOffset);
+            }
+            const cls = lineNo === curLine ? 'hl-line active-row' : 'hl-line';
+            buf[i - start] = `<div class="${cls}"><span class="hl-ln">${lineNo}</span>${body}</div>`;
+            localOffset += raw.length + 1;
           }
-          let body = raw ? (doHighlight ? highlightLine(raw, lineLang) : escapeHtml(raw)) : '\u200b';
-          if (raw && searchBar.classList.contains('active') && searchInput.value) {
-            body = applySearchMarks(raw, body, lineNo - 1, lineStarts[i] || 0);
-          }
-          const cls = lineNo === curLine ? 'hl-line active-row' : 'hl-line';
-          out[i] = `<div class="${cls}"><span class="hl-ln">${lineNo}</span>${body}</div>`;
+          return { html: buf.join(''), nextOffset: localOffset };
+        };
+
+        // Paint immediately for normal files, or chunk progressively for huge files (prevents Android 8 crash/freeze)
+        const CHUNK = 600;
+        if (total <= CHUNK || hasSearch) {
+          codeBackdrop.innerHTML = buildChunk(0, total, 0).html;
+          return;
         }
-        codeBackdrop.innerHTML = out.join('');
+
+        const first = buildChunk(0, CHUNK, 0);
+        codeBackdrop.innerHTML = first.html;
+        let idx = CHUNK;
+        let nextOffset = first.nextOffset;
+
+        const pump = () => {
+          if (myToken !== renderToken) return;
+          const end = Math.min(total, idx + CHUNK);
+          const part = buildChunk(idx, end, nextOffset);
+          codeBackdrop.insertAdjacentHTML('beforeend', part.html);
+          idx = end;
+          nextOffset = part.nextOffset;
+          if (idx < total) {
+            requestAnimationFrame(pump);
+          }
+        };
+        requestAnimationFrame(pump);
       }
 
       function renderFastGutter() {
@@ -2251,7 +2281,10 @@
         const ta = getActiveTextarea();
         const text = ta.value;
         charCount.textContent = text.length.toLocaleString();
-        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        // Accurate CJK + Latin word count (matches Word / Google Docs / Notion)
+        const cjkMatches = text.match(/[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]/g);
+        const latinMatches = text.match(/[a-zA-Z0-9]+(?:['’\-][a-zA-Z0-9]+)*/g);
+        const words = (cjkMatches ? cjkMatches.length : 0) + (latinMatches ? latinMatches.length : 0);
         wordCount.textContent = words.toLocaleString();
 
         const before = text.substring(0, ta.selectionStart);
