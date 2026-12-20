@@ -2,12 +2,12 @@
 <html lang="zh-HK" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f5f6f8">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -57,7 +57,7 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
       --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, "PingFang HK", monospace;
       --editor-font: var(--font-mono);
-      --editor-size: 14.5px;
+      --editor-size: 13.5px;
       --editor-lh: 1.68;
       --gutter-w: 44px;
 
@@ -621,18 +621,17 @@
     }
 
     /* ============================================================
-       Find & Replace Bar
+       Find & Replace Panel (VS Code-inspired collapsible design)
        ============================================================ */
     .search-bar {
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-strong);
-      padding: 7px 12px;
+      padding: 6px 10px;
       display: none;
-      align-items: center;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 6px;
-      z-index: 18;
-      box-shadow: var(--shadow-xs);
+      z-index: 22;
+      box-shadow: var(--shadow-sm);
     }
 
     .search-bar.active {
@@ -640,58 +639,202 @@
       animation: slideFade 0.14s ease-out;
     }
 
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .search-row.replace-row {
+      display: none;
+    }
+
+    .search-bar.show-replace .search-row.replace-row {
+      display: flex;
+    }
+
+    .search-expand-btn {
+      width: 22px;
+      height: 30px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.14s, color 0.14s, transform 0.16s ease;
+    }
+
+    .search-expand-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .search-bar.show-replace .search-expand-btn svg {
+      transform: rotate(90deg);
+    }
+
+    .search-expand-spacer {
+      width: 22px;
+      flex-shrink: 0;
+    }
+
     .search-group {
       display: flex;
       align-items: center;
       gap: 4px;
       background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-xs);
-      padding: 0 6px;
-      height: 30px;
-      flex: 1 1 160px;
-      max-width: 280px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 6px 0 8px;
+      height: 32px;
+      flex: 1;
+      min-width: 0;
+      transition: border-color 0.14s, box-shadow 0.14s, background-color 0.14s;
     }
 
     .search-group:focus-within {
+      background: var(--bg-editor);
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
+      box-shadow: 0 0 0 2.5px var(--accent-soft);
+    }
+
+    .search-lead-icon {
+      color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .search-group input {
       flex: 1;
-      min-width: 50px;
+      min-width: 40px;
+      width: 100%;
       background: transparent;
       border: none;
       outline: none;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       color: var(--text-primary);
     }
 
+    .search-group input::placeholder {
+      color: var(--text-muted);
+    }
+
     .search-count {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
+      font-weight: 600;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      padding: 0 3px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .search-count.has-matches {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .search-count.no-matches {
+      background: var(--danger-soft);
+      color: var(--danger);
     }
 
     .case-btn {
-      height: 20px;
-      padding: 0 4px;
-      border-radius: 4px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 5px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.14s, color 0.14s;
+    }
+
+    .case-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
     }
 
     .case-btn.is-active {
       background: var(--accent-soft);
       color: var(--accent-text);
       border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    .search-icon-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.14s, color 0.14s;
+    }
+
+    .search-icon-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .search-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .search-action-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .search-action-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .search-action-btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .search-action-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Visual match highlight inside code backdrop */
+    .search-hit {
+      background: rgba(250, 204, 21, 0.45);
+      color: inherit;
+      border-radius: 2px;
+      padding: 0;
+    }
+    .search-hit.is-current {
+      background: rgba(251, 146, 60, 0.58);
+      box-shadow: 0 0 0 1.5px rgba(234, 88, 12, 0.65);
+      border-radius: 3px;
     }
 
     /* ============================================================
@@ -1235,9 +1378,9 @@
 
     @media (max-width: 768px) {
       .desktop-only { display: none !important; }
+      .search-group input, .tab-rename-input { font-size: 16px !important; }
       .hide-xs { display: none !important; }
       .app-header { padding: 0 10px; padding-top: env(safe-area-inset-top); }
-      .search-group { max-width: none; flex: 1 1 130px; }
       .code-backdrop, .editor-input { padding-right: 12px; }
       .fast-textarea { padding-right: 12px; }
     }
@@ -1324,7 +1467,7 @@
 
       <div class="menu-stepper" aria-label="字體大小">
         <button type="button" id="mBtnZoomOut" title="縮小字體" aria-label="縮小字體">−</button>
-        <span id="mFontSizeLabel">15</span>
+        <span id="mFontSizeLabel">13.5</span>
         <button type="button" id="mBtnZoomIn" title="放大字體" aria-label="放大字體">+</button>
       </div>
     </div>
@@ -1345,28 +1488,39 @@
     </button>
   </div>
 
-  <!-- Find & Replace Bar -->
-  <div class="search-bar" id="searchBar">
-    <div class="search-group">
-      <input type="text" id="searchInput" placeholder="搜尋內容…" aria-label="搜尋內容">
-      <button type="button" class="case-btn" id="btnCaseToggle" title="區分大小寫">Aa</button>
-      <span class="search-count" id="searchCount">0/0</span>
-    </div>
-    <button type="button" class="btn btn-subtle btn-icon" id="btnSearchPrev" title="上一個">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-    </button>
-    <button type="button" class="btn btn-subtle btn-icon" id="btnSearchNext" title="下一個">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-    </button>
+  <!-- Find & Replace Panel -->
+  <div class="search-bar" id="searchBar" role="search" aria-label="搜尋與取代">
+    <div class="search-row">
+      <button type="button" class="search-expand-btn" id="btnToggleReplace" title="展開 / 收起替換" aria-label="展開替換" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+      </button>
 
-    <div class="search-group">
-      <input type="text" id="replaceInput" placeholder="替換為…" aria-label="替換內容">
+      <div class="search-group">
+        <svg class="search-lead-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="搜尋…" aria-label="搜尋內容" enterkeyhint="search">
+        <span class="search-count" id="searchCount"></span>
+        <button type="button" class="case-btn" id="btnCaseToggle" title="區分大小寫" aria-label="區分大小寫">Aa</button>
+      </div>
+
+      <button type="button" class="search-icon-btn" id="btnSearchPrev" title="上一個" aria-label="上一個">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+      <button type="button" class="search-icon-btn" id="btnSearchNext" title="下一個" aria-label="下一個">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button type="button" class="search-icon-btn" id="btnCloseSearch" title="關閉 (Esc)" aria-label="關閉搜尋">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <button type="button" class="btn btn-subtle" id="btnReplace">替換</button>
-    <button type="button" class="btn btn-subtle" id="btnReplaceAll">全部</button>
-    <button type="button" class="btn btn-icon" id="btnCloseSearch" title="關閉 (Esc)">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
+
+    <div class="search-row replace-row">
+      <div class="search-expand-spacer" aria-hidden="true"></div>
+      <div class="search-group">
+        <input type="text" id="replaceInput" placeholder="替換為…" aria-label="替換內容">
+      </div>
+      <button type="button" class="search-action-btn" id="btnReplace">替換</button>
+      <button type="button" class="search-action-btn primary" id="btnReplaceAll">全部</button>
+    </div>
   </div>
 
   <!-- Main Workspace -->
@@ -1548,6 +1702,7 @@
       const searchBar = document.getElementById('searchBar');
       const searchInput = document.getElementById('searchInput');
       const replaceInput = document.getElementById('replaceInput');
+      const btnToggleReplace = document.getElementById('btnToggleReplace');
       const btnCaseToggle = document.getElementById('btnCaseToggle');
       const btnSearchPrev = document.getElementById('btnSearchPrev');
       const btnSearchNext = document.getElementById('btnSearchNext');
@@ -1597,7 +1752,7 @@
         tabs: [],
         activeTabId: null,
         theme: 'light',       // Default crisp white theme
-        fontSize: 14.5,
+        fontSize: 13.5,
         isMono: true,
         wrapText: true,
         showLineNumbers: true,
@@ -1965,6 +2120,29 @@
         return { shouldFast, lines };
       }
 
+      function applySearchMarks(rawLine, renderedHtml, lineIdx, lineOffset) {
+        const q = searchInput.value;
+        if (!q || !searchMatches.length) return renderedHtml;
+        const hay = caseSensitive ? rawLine : rawLine.toLowerCase();
+        const needle = caseSensitive ? q : q.toLowerCase();
+        if (hay.indexOf(needle) === -1) return renderedHtml;
+
+        // Build exact escaped highlight for this line so matches never break HTML tags
+        const activeGlobal = currentMatchIndex >= 0 ? searchMatches[currentMatchIndex] : -1;
+        let out = '';
+        let pos = 0;
+        let idx = hay.indexOf(needle, pos);
+        while (idx !== -1) {
+          out += escapeHtml(rawLine.slice(pos, idx));
+          const isCur = (lineOffset + idx) === activeGlobal;
+          out += `<mark class="search-hit${isCur ? ' is-current' : ''}">${escapeHtml(rawLine.slice(idx, idx + q.length))}</mark>`;
+          pos = idx + q.length;
+          idx = hay.indexOf(needle, pos);
+        }
+        out += escapeHtml(rawLine.slice(pos));
+        return out;
+      }
+
       function renderOverlayEditor(text) {
         const lines = text.split('\n');
         const total = lines.length;
@@ -1973,6 +2151,9 @@
         const out = new Array(total);
         let mode = activeLang;
         const doHighlight = state.syntaxEnabled && activeLang !== 'txt';
+        const lineStarts = new Array(total);
+        let offset = 0;
+        for (let k = 0; k < total; k++) { lineStarts[k] = offset; offset += lines[k].length + 1; }
         const isHtml = activeLang === 'html';
 
         for (let i = 0; i < total; i++) {
@@ -1994,7 +2175,10 @@
               mode = 'html';
             }
           }
-          const body = raw ? (doHighlight ? highlightLine(raw, lineLang) : escapeHtml(raw)) : '\u200b';
+          let body = raw ? (doHighlight ? highlightLine(raw, lineLang) : escapeHtml(raw)) : '\u200b';
+          if (raw && searchBar.classList.contains('active') && searchInput.value) {
+            body = applySearchMarks(raw, body, lineNo - 1, lineStarts[i] || 0);
+          }
           const cls = lineNo === curLine ? 'hl-line active-row' : 'hl-line';
           out[i] = `<div class="${cls}"><span class="hl-ln">${lineNo}</span>${body}</div>`;
         }
@@ -2143,7 +2327,7 @@
         mBtnFont.classList.toggle('is-active', !state.isMono);
 
         document.documentElement.style.setProperty('--editor-size', `${state.fontSize}px`);
-        mFontSizeLabel.textContent = String(Math.round(state.fontSize));
+        mFontSizeLabel.textContent = Number.isInteger(state.fontSize) ? String(state.fontSize) : state.fontSize.toFixed(1);
 
         codeInner.classList.toggle('is-wrapped', state.wrapText);
         fastEditor.classList.toggle('is-wrapped', state.wrapText);
@@ -2571,9 +2755,15 @@
       function closeSearch() {
         searchBar.classList.remove('active');
         btnSearch.classList.remove('is-active');
+        if (!isFastMode) renderOverlayEditor(editor.value);
         getActiveTextarea().focus();
       }
 
+      btnToggleReplace.addEventListener('click', () => {
+        const open = searchBar.classList.toggle('show-replace');
+        btnToggleReplace.setAttribute('aria-expanded', String(open));
+        if (open) replaceInput.focus();
+      });
       btnSearch.addEventListener('click', () => searchBar.classList.contains('active') ? closeSearch() : openSearch());
       btnCloseSearch.addEventListener('click', closeSearch);
       btnCaseToggle.addEventListener('click', () => {
@@ -2586,7 +2776,8 @@
         const q = searchInput.value;
         searchMatches = [];
         currentMatchIndex = -1;
-        if (!q) { searchCount.textContent = '0/0'; return; }
+        searchCount.classList.remove('has-matches', 'no-matches');
+        if (!q) { searchCount.textContent = ''; if (!isFastMode) renderOverlayEditor(editor.value); return; }
         const text = getActiveTextarea().value;
         const hay = caseSensitive ? text : text.toLowerCase();
         const needle = caseSensitive ? q : q.toLowerCase();
@@ -2597,21 +2788,40 @@
         }
         if (searchMatches.length) {
           currentMatchIndex = 0;
+          searchCount.classList.add('has-matches');
           highlightMatch(focusTa);
         } else {
-          searchCount.textContent = '0/0';
+          searchCount.textContent = '0';
+          searchCount.classList.add('no-matches');
         }
       }
 
-      function highlightMatch(focusTa = true) {
+      function highlightMatch(focusTa = false) {
         if (currentMatchIndex < 0 || currentMatchIndex >= searchMatches.length) return;
         const ta = getActiveTextarea();
         const pos = searchMatches[currentMatchIndex];
-        if (focusTa) ta.focus();
-        ta.setSelectionRange(pos, pos + searchInput.value.length);
         searchCount.textContent = `${currentMatchIndex + 1}/${searchMatches.length}`;
-        updateStats();
-        if (isFastMode) renderFastGutter();
+
+        if (!isFastMode) {
+          renderOverlayEditor(editor.value);
+          // Position textarea caret silently without forcing iOS phantom selection overlay
+          ta.setSelectionRange(pos, pos);
+          updateStats();
+          requestAnimationFrame(() => {
+            const curMark = codeBackdrop.querySelector('.search-hit.is-current');
+            if (curMark) {
+              const markRect = curMark.getBoundingClientRect();
+              const vpRect = codeViewport.getBoundingClientRect();
+              const targetTop = codeViewport.scrollTop + (markRect.top - vpRect.top) - vpRect.height * 0.35;
+              codeViewport.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+            }
+          });
+        } else {
+          if (focusTa) ta.focus();
+          ta.setSelectionRange(pos, pos + searchInput.value.length);
+          updateStats();
+          renderFastGutter();
+        }
       }
 
       searchInput.addEventListener('input', () => performSearch(false));
@@ -2628,13 +2838,13 @@
       btnSearchNext.addEventListener('click', () => {
         if (!searchMatches.length) return;
         currentMatchIndex = (currentMatchIndex + 1) % searchMatches.length;
-        highlightMatch(true);
+        highlightMatch(false);
       });
 
       btnSearchPrev.addEventListener('click', () => {
         if (!searchMatches.length) return;
         currentMatchIndex = (currentMatchIndex - 1 + searchMatches.length) % searchMatches.length;
-        highlightMatch(true);
+        highlightMatch(false);
       });
 
       btnReplace.addEventListener('click', () => {
