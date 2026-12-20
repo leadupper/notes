@@ -1,532 +1,1554 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-HK" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f8">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="記事本">
   <title>記事本</title>
   <style>
-    /* ----------------------------------------------------
-       CSS Variables & Global Reset (支持深色/淺色主題)
-       ---------------------------------------------------- */
+    /* ============================================================
+       Design Tokens — Crisp Studio Light (Default) & Deep Dark
+       ============================================================ */
     :root {
-      --bg-primary: #1e1e2e;
-      --bg-secondary: #252538;
-      --bg-tertiary: #313244;
-      --text-main: #cdd6f4;
-      --text-muted: #a6adc8;
-      --accent: #89b4fa;
-      --accent-hover: #b4befe;
-      --accent-active: #74c7ec;
-      --border-color: #45475a;
-      --danger: #f38ba8;
-      --success: #a6e3a1;
-      --warning: #f9e2af;
-      --font-mono: 'Consolas', 'Courier New', 'Fira Code', 'Monaco', monospace;
-      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      --editor-font: var(--font-mono);
-      --editor-size: 16px;
-    }
-
-    [data-theme="light"] {
-      --bg-primary: #f8f9fa;
-      --bg-secondary: #ffffff;
-      --bg-tertiary: #e9ecef;
-      --text-main: #212529;
-      --text-muted: #6c757d;
+      --bg-chrome: #f5f6f8;
+      --bg-editor: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #eaecf0;
+      --bg-input: #f2f4f7;
+      --border: rgba(16, 24, 40, 0.08);
+      --border-strong: rgba(16, 24, 40, 0.14);
+      --text-primary: #101828;
+      --text-secondary: #475467;
+      --text-muted: #98a2b3;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
-      --accent-active: #1e40af;
-      --border-color: #dee2e6;
-      --danger: #dc2626;
+      --accent-soft: rgba(37, 99, 235, 0.09);
+      --accent-text: #1d4ed8;
       --success: #16a34a;
       --warning: #d97706;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.09);
+      --active-line-bg: rgba(37, 99, 235, 0.045);
+
+      --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-sm: 0 2px 6px rgba(16, 24, 40, 0.07);
+      --shadow-md: 0 10px 28px rgba(16, 24, 40, 0.12);
+      --shadow-lg: 0 20px 48px rgba(16, 24, 40, 0.18);
+
+      /* Syntax Highlighting — Crisp Studio Light */
+      --syn-comment: #6e7781;
+      --syn-keyword: #cf222e;
+      --syn-string: #0a3069;
+      --syn-number: #0550ae;
+      --syn-tag: #116329;
+      --syn-attr: #953800;
+      --syn-func: #8250df;
+      --syn-punct: #57606a;
+      --syn-prop: #0550ae;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, "PingFang HK", monospace;
+      --editor-font: var(--font-mono);
+      --editor-size: 14.5px;
+      --editor-lh: 1.68;
+      --gutter-w: 44px;
+
+      --radius-xs: 6px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
     }
 
-    * {
+    [data-theme="dark"] {
+      --bg-chrome: #0d1016;
+      --bg-editor: #131720;
+      --bg-surface: #181c26;
+      --bg-surface-hover: #222836;
+      --bg-input: #0f121a;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #edf0f5;
+      --text-secondary: #98a2b3;
+      --text-muted: #5d677a;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-text: #93c5fd;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --active-line-bg: rgba(59, 130, 246, 0.07);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.38);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6);
+
+      /* Syntax Highlighting — Modern Dark */
+      --syn-comment: #6b7280;
+      --syn-keyword: #f472b6;
+      --syn-string: #86efac;
+      --syn-number: #fcd34d;
+      --syn-tag: #7dd3fc;
+      --syn-attr: #c4b5fd;
+      --syn-func: #60a5fa;
+      --syn-punct: #94a3b8;
+      --syn-prop: #fdba74;
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    body, html {
+    html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       font-family: var(--font-sans);
-      background-color: var(--bg-primary);
-      color: var(--text-main);
+      background: var(--bg-chrome);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
       display: flex;
       flex-direction: column;
     }
 
-    /* ----------------------------------------------------
-       Header & Main Toolbar
-       ---------------------------------------------------- */
-    header {
-      background-color: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px;
-      gap: 8px;
-      z-index: 10;
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
     }
 
-    .brand-section {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: bold;
-      font-size: 1.1rem;
-      color: var(--accent);
-    }
-
-    .brand-icon {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
-
-    .file-title-input {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      color: var(--text-main);
-      font-size: 0.95rem;
-      font-weight: 600;
-      padding: 4px 8px;
-      outline: none;
-      transition: all 0.2s;
-      max-width: 200px;
-    }
-
-    .file-title-input:hover, .file-title-input:focus {
-      border-color: var(--border-color);
-      background-color: var(--bg-tertiary);
-    }
-
-    .toolbar-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      background-color: var(--bg-tertiary);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
-      user-select: none;
+    button {
       -webkit-tap-highlight-color: transparent;
     }
 
-    .btn:hover {
-      background-color: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
     }
 
-    .btn:active {
-      transform: scale(0.97);
+    /* ============================================================
+       Header Bar
+       ============================================================ */
+    .app-header {
+      height: 48px;
+      padding: 0 12px;
+      padding-top: env(safe-area-inset-top);
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 30;
     }
 
-    .btn-icon-only {
-      padding: 6px 8px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
     }
 
-    .btn-primary {
-      background-color: var(--accent);
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       color: #ffffff;
-      border-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
+    .brand-badge:hover { filter: brightness(1.07); }
+    .brand-badge:active { transform: scale(0.92); }
+    .brand-badge.is-open {
+      box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent);
     }
 
-    .btn-active {
-      background-color: var(--accent);
-      color: #fff;
+    .active-file-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      padding: 4px 6px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      transition: background-color 0.14s;
     }
 
-    .divider {
+    .active-file-label:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .desktop-only {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toolbar-sep {
       width: 1px;
-      height: 22px;
-      background-color: var(--border-color);
+      height: 18px;
+      background: var(--border-strong);
       margin: 0 4px;
     }
 
-    /* ----------------------------------------------------
-       Find & Replace Bar
-       ---------------------------------------------------- */
-    .search-bar {
-      background-color: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
-      padding: 6px 12px;
+    .btn {
+      height: 31px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s, color 0.14s, border-color 0.14s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-icon {
+      width: 31px;
+      padding: 0;
+    }
+
+    .btn-subtle {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-subtle:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      filter: brightness(0.92);
+      color: #ffffff;
+    }
+
+    .btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: rgba(37, 99, 235, 0.22);
+    }
+
+    /* Segmented View Switcher (編輯 / 分屏 / 預覽) */
+    .view-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      padding: 2px;
+      gap: 1px;
+    }
+
+    .view-switch button {
+      height: 25px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background-color 0.14s, color 0.14s, box-shadow 0.14s;
+    }
+
+    .view-switch button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* ============================================================
+       Single-Row Collapsible Menu Strip (triggered by app icon)
+       ============================================================ */
+    .single-row-menu {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
       display: none;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      flex-shrink: 0;
+      z-index: 25;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .menu-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .single-row-menu::-webkit-scrollbar {
+      display: none;
+    }
+
+    .single-row-menu.open {
+      display: flex;
+      animation: slideFade 0.14s ease-out;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .menu-pill {
+      height: 29px;
+      padding: 0 9px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .menu-pill:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .menu-pill:active {
+      transform: scale(0.95);
+    }
+
+    .menu-pill.is-active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.28);
+      color: var(--accent-text);
+    }
+
+    .menu-pill.icon-only {
+      width: 29px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .menu-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .menu-stepper {
+      height: 29px;
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .menu-stepper button {
+      width: 25px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-stepper button:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .menu-stepper span {
+      min-width: 24px;
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    /* ============================================================
+       Tab Bar
+       ============================================================ */
+    .tab-bar {
+      height: 36px;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      padding: 0 8px;
+      gap: 4px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .tabs-scroll {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      height: 100%;
+    }
+
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .tab-item {
+      position: relative;
+      height: 30px;
+      min-width: 96px;
+      max-width: 196px;
+      padding: 0 7px 0 10px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.775rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+      transition: background-color 0.14s, color 0.14s;
+    }
+
+    .tab-item:hover {
+      background: rgba(128, 128, 128, 0.08);
+      color: var(--text-primary);
+    }
+
+    .tab-item.active {
+      background: var(--bg-editor);
+      color: var(--text-primary);
+      border-color: var(--border);
+      height: 31px;
+      margin-bottom: -1px;
+      z-index: 2;
+      font-weight: 600;
+    }
+
+    .tab-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      border-radius: 0 0 2px 2px;
+      background: var(--accent);
+    }
+
+    .tab-ext-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      background: var(--text-muted);
+    }
+
+    .tab-label {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .tab-rename-input {
+      width: 100%;
+      min-width: 60px;
+      background: var(--bg-input);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      color: var(--text-primary);
+      font-size: 0.775rem;
+      padding: 1px 4px;
+      outline: none;
+    }
+
+    .tab-dirty {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warning);
+      flex-shrink: 0;
+    }
+
+    .tab-close {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.6;
+      transition: background-color 0.12s, color 0.12s, opacity 0.12s;
+    }
+
+    .tab-item:hover .tab-close,
+    .tab-item.active .tab-close { opacity: 1; }
+    .tab-close:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tab-add-btn {
+      width: 28px;
+      height: 28px;
+      margin-bottom: 3px;
+      border-radius: var(--radius-xs);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-add-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* ============================================================
+       Find & Replace Bar
+       ============================================================ */
+    .search-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 7px 12px;
+      display: none;
       align-items: center;
       flex-wrap: wrap;
-      animation: slideDown 0.2s ease-out;
+      gap: 6px;
+      z-index: 18;
+      box-shadow: var(--shadow-xs);
     }
 
     .search-bar.active {
       display: flex;
+      animation: slideFade 0.14s ease-out;
     }
 
-    @keyframes slideDown {
-      from { transform: translateY(-100%); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .search-input-group {
+    .search-group {
       display: flex;
       align-items: center;
       gap: 4px;
-      background-color: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      padding: 2px 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xs);
+      padding: 0 6px;
+      height: 30px;
+      flex: 1 1 160px;
+      max-width: 280px;
     }
 
-    .search-input-group input {
+    .search-group:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .search-group input {
+      flex: 1;
+      min-width: 50px;
       background: transparent;
       border: none;
-      color: var(--text-main);
       outline: none;
-      padding: 4px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-primary);
     }
 
     .search-count {
-      font-size: 0.8rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      padding: 0 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding: 0 3px;
     }
 
-    /* ----------------------------------------------------
-       Editor Container (Line Numbers + Textarea)
-       ---------------------------------------------------- */
-    .editor-container {
+    .case-btn {
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .case-btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    /* ============================================================
+       Workspace: Editor Pane + Preview Pane
+       ============================================================ */
+    .workspace {
       flex: 1;
       display: flex;
-      position: relative;
+      min-height: 0;
       overflow: hidden;
-      background-color: var(--bg-primary);
+      background: var(--bg-editor);
     }
 
-    .line-numbers {
-      width: 50px;
-      padding: 12px 0;
-      text-align: right;
+    .editor-pane {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+      background: var(--bg-editor);
+    }
+
+    .workspace.mode-preview .editor-pane {
+      display: none;
+    }
+
+    /* Overlay Syntax-Highlighted Scroll Container (accurate wrapped line numbers!) */
+    .code-viewport {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-editor);
+    }
+
+    .code-inner {
+      position: relative;
+      min-height: 100%;
+      min-width: 100%;
+      width: fit-content;
+    }
+
+    .code-inner.is-wrapped {
+      width: 100%;
+    }
+
+    .code-backdrop {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      padding: 14px 18px 14px var(--gutter-w);
       font-family: var(--editor-font);
       font-size: var(--editor-size);
-      line-height: 1.5;
+      line-height: var(--editor-lh);
+      tab-size: 4;
+      color: var(--text-primary);
+      white-space: pre;
+      pointer-events: none;
+      min-height: 100%;
+      word-break: normal;
+      overflow-wrap: normal;
+    }
+
+    .code-inner.is-wrapped .code-backdrop {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .code-backdrop.no-gutter {
+      padding-left: 18px;
+    }
+
+    /* Gutter separator line inside backdrop */
+    .code-gutter-bg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: calc(var(--gutter-w) - 10px);
+      background: var(--bg-chrome);
+      border-right: 1px solid var(--border);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .code-gutter-bg.hidden {
+      display: none;
+    }
+
+    .hl-line {
+      position: relative;
+      min-height: calc(var(--editor-size) * var(--editor-lh));
+    }
+
+    .hl-line.active-row {
+      background: var(--active-line-bg);
+      margin-right: -18px;
+      padding-right: 18px;
+    }
+
+    .hl-ln {
+      position: absolute;
+      left: calc(0px - var(--gutter-w));
+      width: calc(var(--gutter-w) - 16px);
+      text-align: right;
       color: var(--text-muted);
-      background-color: var(--bg-secondary);
-      border-right: 1px solid var(--border-color);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      pointer-events: none;
+      font-size: calc(var(--editor-size) * 0.86);
+      line-height: calc(var(--editor-lh) / 0.86);
+      top: 0;
+    }
+
+    .hl-line.active-row .hl-ln {
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .code-backdrop.no-gutter .hl-ln {
+      display: none;
+    }
+
+    .editor-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 14px 18px 14px var(--gutter-w);
+      border: none;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--accent);
+      font-family: var(--editor-font);
+      font-size: var(--editor-size);
+      line-height: var(--editor-lh);
+      tab-size: 4;
+      white-space: pre;
+      z-index: 2;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .code-inner.is-wrapped .editor-input {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .editor-input.no-gutter {
+      padding-left: 18px;
+    }
+
+    .editor-input::placeholder {
+      color: var(--text-muted);
+      -webkit-text-fill-color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .editor-input::selection {
+      background: rgba(37, 99, 235, 0.2);
+    }
+
+    /* Fast Mode (Huge files > 120KB / > 3500 lines) */
+    .fast-editor-wrap {
+      flex: 1;
+      display: none;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .editor-pane.fast-mode .code-viewport {
+      display: none;
+    }
+
+    .editor-pane.fast-mode .fast-editor-wrap {
+      display: flex;
+    }
+
+    .fast-gutter {
+      width: var(--gutter-w);
+      padding: 14px 8px 14px 4px;
+      background: var(--bg-chrome);
+      border-right: 1px solid var(--border);
+      text-align: right;
+      font-family: var(--editor-font);
+      font-size: calc(var(--editor-size) * 0.86);
+      line-height: calc(var(--editor-lh) / 0.86);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
       user-select: none;
       overflow: hidden;
-      opacity: 0.7;
+      flex-shrink: 0;
     }
 
-    .line-numbers div {
-      padding-right: 10px;
+    .fast-gutter.hidden {
+      display: none;
     }
 
-    .editor-textarea {
+    .fast-gutter-inner {
+      will-change: transform;
+    }
+
+    .fast-gutter-inner > div {
+      height: calc(var(--editor-size) * var(--editor-lh));
+      overflow: hidden;
+    }
+
+    .fast-gutter-inner > div.active-row {
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .fast-textarea {
       flex: 1;
       width: 100%;
       height: 100%;
+      margin: 0;
+      padding: 14px 18px 14px 12px;
       border: none;
       outline: none;
+      resize: none;
       background: transparent;
-      color: var(--text-main);
+      color: var(--text-primary);
+      caret-color: var(--accent);
       font-family: var(--editor-font);
       font-size: var(--editor-size);
-      line-height: 1.5;
-      padding: 12px 16px;
-      resize: none;
-      white-space: pre;
-      overflow-y: auto;
-      overflow-x: auto;
+      line-height: var(--editor-lh);
       tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
-    .editor-textarea.wrap-text {
+    .fast-textarea.is-wrapped {
       white-space: pre-wrap;
-      word-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
-    /* ----------------------------------------------------
-       Status Bar
-       ---------------------------------------------------- */
-    footer {
-      background-color: var(--bg-secondary);
-      border-top: 1px solid var(--border-color);
-      padding: 4px 12px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+    /* Syntax Token Colors */
+    .tok-comment { color: var(--syn-comment); font-style: italic; }
+    .tok-keyword { color: var(--syn-keyword); font-weight: 500; }
+    .tok-string  { color: var(--syn-string); }
+    .tok-number  { color: var(--syn-number); }
+    .tok-tag     { color: var(--syn-tag); }
+    .tok-attr    { color: var(--syn-attr); }
+    .tok-func    { color: var(--syn-func); }
+    .tok-punct   { color: var(--syn-punct); }
+    .tok-prop    { color: var(--syn-prop); }
+
+    /* ============================================================
+       Preview Pane
+       ============================================================ */
+    .preview-pane {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-editor);
+      border-left: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    .workspace.mode-split .preview-pane,
+    .workspace.mode-preview .preview-pane {
       display: flex;
+    }
+
+    .workspace.mode-preview .preview-pane {
+      border-left: none;
+    }
+
+    .preview-bar {
+      height: 30px;
+      padding: 0 12px;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      user-select: none;
-      z-index: 10;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
     }
 
-    .status-left, .status-right {
+    .preview-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    .preview-body {
+      flex: 1;
+      overflow: auto;
+      padding: 20px 24px;
+      -webkit-overflow-scrolling: touch;
+      color: var(--text-primary);
+      line-height: 1.7;
+      font-size: 0.94rem;
+    }
+
+    /* Editorial Markdown Preview Typography */
+    .md-preview { max-width: 720px; margin: 0 auto; }
+    .md-preview h1 { font-size: 1.65rem; font-weight: 700; margin: 0.4em 0 0.5em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+    .md-preview h2 { font-size: 1.3rem; font-weight: 680; margin: 1.1em 0 0.45em; }
+    .md-preview h3 { font-size: 1.08rem; font-weight: 650; margin: 0.9em 0 0.35em; }
+    .md-preview p { margin: 0.55em 0; }
+    .md-preview ul, .md-preview ol { margin: 0.5em 0; padding-left: 1.5em; }
+    .md-preview li { margin: 0.2em 0; }
+    .md-preview blockquote {
+      margin: 0.7em 0;
+      padding: 6px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 6px 6px 0;
+      color: var(--text-secondary);
+    }
+    .md-preview code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .md-preview pre {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      overflow-x: auto;
+      margin: 0.7em 0;
+    }
+    .md-preview pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.82em;
+    }
+    .md-preview a { color: var(--accent-text); text-decoration: underline; }
+    .md-preview hr { border: none; border-top: 1px solid var(--border-strong); margin: 1.2em 0; }
+
+    .json-status {
+      padding: 6px 12px;
+      border-radius: var(--radius-xs);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .json-status.ok { background: rgba(22, 163, 74, 0.12); color: var(--success); }
+    .json-status.err { background: var(--danger-soft); color: var(--danger); }
+
+    .preview-pre {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    /* ============================================================
+       Status Bar
+       ============================================================ */
+    .status-bar {
+      min-height: 27px;
+      padding: 3px 12px;
+      padding-bottom: max(3px, env(safe-area-inset-bottom));
+      background: var(--bg-chrome);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      user-select: none;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .status-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      white-space: nowrap;
     }
 
-    .save-indicator {
-      width: 8px;
-      height: 8px;
+    .status-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background-color: var(--success);
-      display: inline-block;
+      background: var(--success);
+      flex-shrink: 0;
     }
 
-    .save-indicator.unsaved {
-      background-color: var(--warning);
+    .status-dot.unsaved { background: var(--warning); }
+
+    .status-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--border-strong);
     }
 
-    /* ----------------------------------------------------
-       Mobile Adaptation & Responsive Styles
-       ---------------------------------------------------- */
-    .mobile-menu-btn {
+    .lang-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+      font-size: 0.68rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: none;
+    }
+
+    .fast-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(217, 119, 6, 0.13);
+      color: var(--warning);
+      font-weight: 600;
+      font-size: 0.67rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       Drag Overlay, Modal & Toast
+       ============================================================ */
+    .drop-overlay {
+      position: fixed;
+      inset: 12px;
+      border-radius: var(--radius-lg);
+      border: 2px dashed var(--accent);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
       display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 0.98rem;
+      font-weight: 650;
+      z-index: 80;
+      pointer-events: none;
     }
+
+    [data-theme="dark"] .drop-overlay {
+      background: rgba(13, 16, 22, 0.85);
+      color: #fff;
+    }
+
+    .drop-overlay.active { display: flex; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.38);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title { font-size: 0.98rem; font-weight: 650; }
+    .modal-desc { font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    .toast-container {
+      position: fixed;
+      bottom: calc(38px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      color: var(--bg-editor);
+      box-shadow: var(--shadow-md);
+      font-size: 0.76rem;
+      font-weight: 550;
+      animation: toastUp 0.18s ease-out;
+    }
+
+    @keyframes toastUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #fileInput { display: none; }
 
     @media (max-width: 768px) {
-      header {
-        padding: 8px;
-      }
-
-      .mobile-menu-btn {
-        display: inline-flex;
-      }
-
-      .toolbar-group.collapsible {
-        display: none;
-        width: 100%;
-        padding-top: 8px;
-        border-top: 1px solid var(--border-color);
-        margin-top: 4px;
-      }
-
-      .toolbar-group.collapsible.open {
-        display: flex;
-      }
-
-      .file-title-input {
-        max-width: 120px;
-      }
-
-      .line-numbers {
-        width: 40px;
-      }
-
-      .line-numbers div {
-        padding-right: 6px;
-      }
-
-      .editor-textarea {
-        padding: 8px 10px;
-      }
-
-      footer {
-        font-size: 0.75rem;
-        padding: 4px 8px;
-      }
-
-      .status-left, .status-right {
-        gap: 8px;
-      }
-    }
-
-    /* Hidden File Input */
-    #fileInput {
-      display: none;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-primary);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-color);
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--text-muted);
+      .desktop-only { display: none !important; }
+      .hide-xs { display: none !important; }
+      .app-header { padding: 0 10px; padding-top: env(safe-area-inset-top); }
+      .search-group { max-width: none; flex: 1 1 130px; }
+      .code-backdrop, .editor-input { padding-right: 12px; }
+      .fast-textarea { padding-right: 12px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 頂部工具列 -->
-  <header>
-    <div class="brand-section">
-      <svg class="brand-icon" viewBox="0 0 24 24">
-        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
-      </svg>
-      <input type="text" id="fileNameInput" class="file-title-input" value="untitled.txt" title="點擊修改檔案名稱">
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="brand">
+      <button type="button" class="brand-badge" id="brandMenuBtn" title="開啟功能表" aria-label="開啟功能表" aria-expanded="false" aria-controls="singleRowMenu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+      </button>
+      <span class="active-file-label" id="headerFileName" title="點擊重新命名">untitled.txt</span>
     </div>
 
-    <!-- 手機端選單開關 -->
-    <button class="btn btn-icon-only mobile-menu-btn" id="mobileMenuToggle" title="選單">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
-    </button>
+    <div class="header-actions">
+      <!-- View Mode Switcher -->
+      <div class="view-switch desktop-only" role="tablist" aria-label="檢視模式">
+        <button type="button" data-mode="edit" class="active">編輯</button>
+        <button type="button" data-mode="split">分屏</button>
+        <button type="button" data-mode="preview">預覽</button>
+      </div>
 
-    <!-- 檔案操作組 -->
-    <div class="toolbar-group collapsible" id="mainToolbar">
-      <button class="btn" id="btnNew" title="新建檔案 (Alt+N)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-        新建
-      </button>
-      <button class="btn" id="btnOpen" title="開啟檔案 (Ctrl+O)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
-        開啟
-      </button>
-      <button class="btn btn-primary" id="btnSave" title="儲存檔案 (Ctrl+S)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
-        儲存
-      </button>
-      <input type="file" id="fileInput" accept=".txt,.md,.json,.js,.css,.html,.log">
-
-      <div class="divider"></div>
-
-      <!-- 編輯器偏好設定 -->
-      <button class="btn btn-icon-only" id="btnSearch" title="搜尋與取代 (Ctrl+F)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      </button>
-      <button class="btn" id="btnToggleWrap" title="自動換行">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 19h6v-2H4v2zM20 5H4v2h16V5zm-3 6H4v2h13c1.1 0 2 .9 2 2s-.9 2-2 2h-3v-2l-3 3 3 3v-2h3c2.21 0 4-1.79 4-4s-1.79-4-4-4z"/></svg>
-        換行
-      </button>
-      <button class="btn" id="btnToggleFont" title="切換字型 (等寬 / 無襯線)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9.93 13.5h4.14L12 7.98zM20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4.05 16.5l-1.14-3H9.17l-1.12 3H5.96l5.11-13h1.86l5.11 13h-2.09z"/></svg>
-        字型
-      </button>
-      <button class="btn btn-icon-only" id="btnZoomIn" title="放大字體">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-      </button>
-      <button class="btn btn-icon-only" id="btnZoomOut" title="縮小字體">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13H5v-2h14v2z"/></svg>
+      <button type="button" class="btn btn-icon" id="btnPreviewToggle" title="預覽 / 編輯" aria-label="預覽">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
       </button>
 
-      <div class="divider"></div>
-
-      <!-- 視圖與主題 -->
-      <button class="btn btn-icon-only" id="btnTheme" title="切換主題 (淺色/深色)">
-        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+      <button type="button" class="btn btn-icon" id="btnOpen" title="開啟檔案 (Ctrl+O)" aria-label="開啟檔案">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
       </button>
-      <button class="btn btn-icon-only" id="btnFullscreen" title="全螢幕">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+
+      <button type="button" class="btn btn-icon" id="btnSearch" title="搜尋與取代 (Ctrl+F)" aria-label="搜尋">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+
+      <button type="button" class="btn btn-primary btn-icon" id="btnSave" title="下載儲存 (Ctrl+S)" aria-label="下載儲存">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
       </button>
     </div>
   </header>
 
-  <!-- 搜尋與取代列 -->
+  <!-- Single-Row Pure-Icon Menu Strip -->
+  <div class="single-row-menu" id="singleRowMenu" role="toolbar" aria-label="功能表">
+    <div class="menu-cluster">
+      <button type="button" class="menu-pill icon-only" id="mBtnCopy" title="複製全部內容" aria-label="複製全部內容">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+
+      <div class="menu-sep"></div>
+
+      <button type="button" class="menu-pill icon-only is-active" id="mBtnWrap" title="自動換行" aria-label="自動換行">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><polyline points="16 16 14 18 16 20"/><line x1="3" y1="18" x2="10" y2="18"/></svg>
+      </button>
+
+      <button type="button" class="menu-pill icon-only is-active" id="mBtnLines" title="顯示 / 隱藏行號" aria-label="顯示或隱藏行號">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+      </button>
+
+      <button type="button" class="menu-pill icon-only is-active" id="mBtnSyntax" title="語法高亮" aria-label="語法高亮">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </button>
+
+      <button type="button" class="menu-pill icon-only" id="mBtnFont" title="切換等寬 / 無襯線字型" aria-label="切換字型">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+      </button>
+
+      <div class="menu-stepper" aria-label="字體大小">
+        <button type="button" id="mBtnZoomOut" title="縮小字體" aria-label="縮小字體">−</button>
+        <span id="mFontSizeLabel">15</span>
+        <button type="button" id="mBtnZoomIn" title="放大字體" aria-label="放大字體">+</button>
+      </div>
+    </div>
+
+    <div class="menu-cluster">
+      <button type="button" class="menu-pill icon-only" id="mThemeToggle" title="切換深淺主題" aria-label="切換主題"></button>
+      <button type="button" class="menu-pill icon-only" id="mBtnFullscreen" title="全螢幕" aria-label="全螢幕">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar" role="tablist" aria-label="已開啟分頁">
+    <div class="tabs-scroll" id="tabsContainer"></div>
+    <button type="button" class="tab-add-btn" id="btnAddTab" title="新增分頁 (Alt+N)" aria-label="新增分頁">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+
+  <!-- Find & Replace Bar -->
   <div class="search-bar" id="searchBar">
-    <div class="search-input-group">
-      <input type="text" id="searchInput" placeholder="搜尋內容...">
+    <div class="search-group">
+      <input type="text" id="searchInput" placeholder="搜尋內容…" aria-label="搜尋內容">
+      <button type="button" class="case-btn" id="btnCaseToggle" title="區分大小寫">Aa</button>
       <span class="search-count" id="searchCount">0/0</span>
     </div>
-    <button class="btn btn-icon-only" id="btnSearchPrev" title="上一個">▲</button>
-    <button class="btn btn-icon-only" id="btnSearchNext" title="下一個">▼</button>
-    
-    <div class="search-input-group">
-      <input type="text" id="replaceInput" placeholder="替換為...">
+    <button type="button" class="btn btn-subtle btn-icon" id="btnSearchPrev" title="上一個">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+    <button type="button" class="btn btn-subtle btn-icon" id="btnSearchNext" title="下一個">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="search-group">
+      <input type="text" id="replaceInput" placeholder="替換為…" aria-label="替換內容">
     </div>
-    <button class="btn" id="btnReplace">替換</button>
-    <button class="btn" id="btnReplaceAll">全部替換</button>
-    <button class="btn btn-icon-only" id="btnCloseSearch" style="margin-left: auto;">✕</button>
+    <button type="button" class="btn btn-subtle" id="btnReplace">替換</button>
+    <button type="button" class="btn btn-subtle" id="btnReplaceAll">全部</button>
+    <button type="button" class="btn btn-icon" id="btnCloseSearch" title="關閉 (Esc)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
 
-  <!-- 主編輯區域 -->
-  <div class="editor-container">
-    <div class="line-numbers" id="lineNumbers"><div>1</div></div>
-    <textarea id="editor" class="editor-textarea wrap-text" spellcheck="false" placeholder="在此處開始輸入文字..."></textarea>
-  </div>
+  <!-- Main Workspace -->
+  <main class="workspace mode-edit" id="workspace">
+    <!-- Editor Pane -->
+    <section class="editor-pane" id="editorPane">
+      <!-- Precision Wrapped-Line Overlay Editor (<= 120KB & <= 3500 lines) -->
+      <div class="code-viewport" id="codeViewport">
+        <div class="code-inner is-wrapped" id="codeInner">
+          <div class="code-gutter-bg" id="codeGutterBg"></div>
+          <pre class="code-backdrop" id="codeBackdrop" aria-hidden="true"></pre>
+          <textarea class="editor-input" id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在此開始輸入文字…"></textarea>
+        </div>
+      </div>
 
-  <!-- 狀態欄 -->
-  <footer>
-    <div class="status-left">
-      <div class="status-item">
-        <span class="save-indicator" id="saveIndicator"></span>
-        <span id="saveStatus">已備份到本地</span>
+      <!-- High-Performance Virtualized Fallback for Huge Files -->
+      <div class="fast-editor-wrap" id="fastEditorWrap">
+        <div class="fast-gutter" id="fastGutter" aria-hidden="true">
+          <div class="fast-gutter-inner" id="fastGutterInner"></div>
+        </div>
+        <textarea class="fast-textarea is-wrapped" id="fastEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在此開始輸入文字…"></textarea>
       </div>
-      <div class="status-item">
-        <span id="encodingStatus">UTF-8</span>
-      </div>
+    </section>
+
+    <!-- Live Preview Pane -->
+    <section class="preview-pane" id="previewPane" aria-label="預覽面板">
+
+      <iframe class="preview-iframe" id="previewIframe" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:none;" title="HTML 安全預覽"></iframe>
+      <div class="preview-body" id="previewBody"></div>
+    </section>
+  </main>
+
+  <!-- Status Bar -->
+  <footer class="status-bar">
+    <div class="status-group">
+      <span class="status-item">
+        <span class="status-dot" id="saveIndicator"></span>
+        <span id="saveStatus">IndexedDB 就緒</span>
+      </span>
+      <button type="button" class="lang-badge" id="langBadge" title="點擊切換語法高亮">TXT</button>
+      <span class="fast-badge" id="fastBadge" style="display:none;" title="大型檔案已自動啟用極速模式以保持流暢">高效模式</span>
     </div>
-    <div class="status-right">
-      <div class="status-item">行 <span id="posLine">1</span>, 列 <span id="posCol">1</span></div>
-      <div class="status-item">字數: <span id="wordCount">0</span></div>
-      <div class="status-item">字元數: <span id="charCount">0</span></div>
+
+    <div class="status-group">
+      <span class="status-item">行 <span id="posLine">1</span>, 列 <span id="posCol">1</span></span>
+      <span class="status-sep"></span>
+      <span class="status-item">字數 <span id="wordCount">0</span></span>
+      <span class="status-sep hide-xs"></span>
+      <span class="status-item hide-xs">字元 <span id="charCount">0</span></span>
     </div>
   </footer>
 
+  <!-- Hidden File Input -->
+  <input type="file" id="fileInput" multiple accept=".txt,.md,.html,.htm,.css,.js,.mjs,.ts,.jsx,.tsx,.json,.xml,.svg,.csv,.log,.yml,.yaml,.py,.sql,.sh">
+
+  <!-- Drag & Drop Overlay -->
+  <div class="drop-overlay" id="dropOverlay">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+    <span>放開檔案即可在新分頁開啟</span>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle">關閉分頁</div>
+      <div class="modal-desc" id="modalDesc">此分頁有未下載的內容，確定要關閉嗎？</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-subtle" id="modalCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="modalSecondary" style="display:none;">下載並關閉</button>
+        <button type="button" class="btn btn-danger" id="modalConfirm">確定關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
   <script>
-    /* ----------------------------------------------------
-       JavaScript Logic - 離線 TXT 編輯器核心邏輯
-       ---------------------------------------------------- */
-    (function () {
-      // DOM 元素引用
-      const editor = document.getElementById('editor');
-      const lineNumbers = document.getElementById('lineNumbers');
-      const fileNameInput = document.getElementById('fileNameInput');
-      const fileInput = document.getElementById('fileInput');
-      const saveStatus = document.getElementById('saveStatus');
-      const saveIndicator = document.getElementById('saveIndicator');
+    (() => {
+      // ============================================================
+      // 1. IndexedDB Async Storage (with safe fallback)
+      // ============================================================
+      const DB_NAME = 'ProNotesDB';
+      const DB_VER = 1;
+      const FAST_MODE_BYTES = 5 * 1024 * 1024;
+      const FAST_MODE_LINES = 100000;
 
-      // 狀態欄元素
-      const posLine = document.getElementById('posLine');
-      const posCol = document.getElementById('posCol');
-      const wordCount = document.getElementById('wordCount');
-      const charCount = document.getElementById('charCount');
+      const idb = {
+        db: null,
+        available: false,
+        open() {
+          return new Promise(resolve => {
+            if (!('indexedDB' in window)) {
+              resolve(false);
+              return;
+            }
+            try {
+              const req = indexedDB.open(DB_NAME, DB_VER);
+              req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('kv')) {
+                  db.createObjectStore('kv');
+                }
+              };
+              req.onsuccess = (e) => {
+                this.db = e.target.result;
+                this.available = true;
+                resolve(true);
+              };
+              req.onerror = () => resolve(false);
+            } catch {
+              resolve(false);
+            }
+          });
+        },
+        get(key) {
+          return new Promise(resolve => {
+            if (!this.available || !this.db) return resolve(null);
+            try {
+              const tx = this.db.transaction('kv', 'readonly');
+              const req = tx.objectStore('kv').get(key);
+              req.onsuccess = () => resolve(req.result ?? null);
+              req.onerror = () => resolve(null);
+            } catch {
+              resolve(null);
+            }
+          });
+        },
+        set(key, val) {
+          return new Promise(resolve => {
+            if (!this.available || !this.db) return resolve(false);
+            try {
+              const tx = this.db.transaction('kv', 'readwrite');
+              tx.objectStore('kv').put(val, key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch {
+              resolve(false);
+            }
+          });
+        }
+      };
 
-      // 控制按鈕
-      const btnNew = document.getElementById('btnNew');
+      const safeLS = {
+        get(k) { try { return localStorage.getItem(k); } catch { return null; } }
+      };
+
+      // ============================================================
+      // 2. DOM References
+      // ============================================================
+      const brandMenuBtn = document.getElementById('brandMenuBtn');
+      const singleRowMenu = document.getElementById('singleRowMenu');
+      const headerFileName = document.getElementById('headerFileName');
+
       const btnOpen = document.getElementById('btnOpen');
-      const btnSave = document.getElementById('btnSave');
-      const btnToggleWrap = document.getElementById('btnToggleWrap');
-      const btnToggleFont = document.getElementById('btnToggleFont');
-      const btnZoomIn = document.getElementById('btnZoomIn');
-      const btnZoomOut = document.getElementById('btnZoomOut');
-      const btnTheme = document.getElementById('btnTheme');
-      const btnFullscreen = document.getElementById('btnFullscreen');
-      const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-      const mainToolbar = document.getElementById('mainToolbar');
-
-      // 搜尋替換元素
       const btnSearch = document.getElementById('btnSearch');
+      const btnSave = document.getElementById('btnSave');
+      const btnPreviewToggle = document.getElementById('btnPreviewToggle');
+      const viewSwitchBtns = Array.from(document.querySelectorAll('.view-switch button'));
+
+      const mBtnCopy = document.getElementById('mBtnCopy');
+      const mBtnWrap = document.getElementById('mBtnWrap');
+      const mBtnLines = document.getElementById('mBtnLines');
+      const mBtnSyntax = document.getElementById('mBtnSyntax');
+      const mBtnFont = document.getElementById('mBtnFont');
+      const mBtnZoomOut = document.getElementById('mBtnZoomOut');
+      const mBtnZoomIn = document.getElementById('mBtnZoomIn');
+      const mFontSizeLabel = document.getElementById('mFontSizeLabel');
+      const mThemeToggle = document.getElementById('mThemeToggle');
+      const mBtnFullscreen = document.getElementById('mBtnFullscreen');
+
+      const tabsContainer = document.getElementById('tabsContainer');
+      const btnAddTab = document.getElementById('btnAddTab');
+
       const searchBar = document.getElementById('searchBar');
       const searchInput = document.getElementById('searchInput');
       const replaceInput = document.getElementById('replaceInput');
+      const btnCaseToggle = document.getElementById('btnCaseToggle');
       const btnSearchPrev = document.getElementById('btnSearchPrev');
       const btnSearchNext = document.getElementById('btnSearchNext');
       const btnReplace = document.getElementById('btnReplace');
@@ -534,312 +1556,1165 @@
       const btnCloseSearch = document.getElementById('btnCloseSearch');
       const searchCount = document.getElementById('searchCount');
 
-      // 應用程式狀態
-      let currentFontSize = 16;
-      let isMonoFont = true;
+      const workspace = document.getElementById('workspace');
+      const editorPane = document.getElementById('editorPane');
+      const codeViewport = document.getElementById('codeViewport');
+      const codeInner = document.getElementById('codeInner');
+      const codeGutterBg = document.getElementById('codeGutterBg');
+      const codeBackdrop = document.getElementById('codeBackdrop');
+      const editor = document.getElementById('editor');
+
+      const fastGutter = document.getElementById('fastGutter');
+      const fastGutterInner = document.getElementById('fastGutterInner');
+      const fastEditor = document.getElementById('fastEditor');
+
+      const previewIframe = document.getElementById('previewIframe');
+      const previewBody = document.getElementById('previewBody');
+
+      const saveIndicator = document.getElementById('saveIndicator');
+      const saveStatus = document.getElementById('saveStatus');
+      const langBadge = document.getElementById('langBadge');
+      const fastBadge = document.getElementById('fastBadge');
+      const posLine = document.getElementById('posLine');
+      const posCol = document.getElementById('posCol');
+      const wordCount = document.getElementById('wordCount');
+      const charCount = document.getElementById('charCount');
+
+      const fileInput = document.getElementById('fileInput');
+      const dropOverlay = document.getElementById('dropOverlay');
+      const confirmModal = document.getElementById('confirmModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalCancel = document.getElementById('modalCancel');
+      const modalSecondary = document.getElementById('modalSecondary');
+      const modalConfirm = document.getElementById('modalConfirm');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // ============================================================
+      // 3. App State
+      // ============================================================
+      let state = {
+        tabs: [],
+        activeTabId: null,
+        theme: 'light',       // Default crisp white theme
+        fontSize: 14.5,
+        isMono: true,
+        wrapText: true,
+        showLineNumbers: true,
+        syntaxEnabled: true,
+        viewMode: 'edit',     // 'edit' | 'split' | 'preview'
+        tabSeq: 1
+      };
+
+      let isFastMode = false;
+      let activeLang = 'txt';
       let searchMatches = [];
       let currentMatchIndex = -1;
-      let autoSaveTimeout = null;
+      let caseSensitive = false;
+      let saveTimer = null;
+      let renderTimer = null;
+      let previewTimer = null;
+      let modalResolve = null;
 
-      // 1. 初始化與 LocalStorage 恢復
-      function init() {
-        // 載入上次編輯的文本
-        const savedText = localStorage.getItem('editor_content');
-        const savedName = localStorage.getItem('editor_filename');
-        if (savedText !== null) editor.value = savedText;
-        if (savedName !== null) fileNameInput.value = savedName;
-
-        // 載入主題
-        const savedTheme = localStorage.getItem('editor_theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        updateEditorStats();
-        updateLineNumbers();
+      function getActiveTextarea() {
+        return isFastMode ? fastEditor : editor;
       }
 
-      // 2. 行號同步與更新
-      function updateLineNumbers() {
-        const lines = editor.value.split('\n').length;
-        let lineHTML = '';
-        for (let i = 1; i <= lines; i++) {
-          lineHTML += `<div>${i}</div>`;
+      function uid() {
+        return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function createTab(name, content = '', savedContent = content) {
+        return {
+          id: uid(),
+          name: name || `untitled-${state.tabSeq++}.txt`,
+          content,
+          savedContent,
+          cursorStart: 0,
+          cursorEnd: 0,
+          scrollTop: 0
+        };
+      }
+
+      function getActiveTab() {
+        return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0] || null;
+      }
+
+      function isTabDirty(tab) {
+        return tab.content !== tab.savedContent;
+      }
+
+      // ============================================================
+      // 4. Security-First HTML Escaping & Language Detection
+      // ============================================================
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      const LANG_COLORS = {
+        html: '#e34c26',
+        css:  '#2563eb',
+        js:   '#ca8a04',
+        json: '#059669',
+        py:   '#3b82f6',
+        md:   '#6366f1',
+        xml:  '#0d9488',
+        sql:  '#db2777',
+        sh:   '#16a34a',
+        yaml: '#d97706',
+        txt:  '#98a2b3'
+      };
+
+      const LANG_LABELS = {
+        html: 'HTML', css: 'CSS', js: 'JS', json: 'JSON',
+        py: 'PY', md: 'MD', xml: 'XML', sql: 'SQL',
+        sh: 'SH', yaml: 'YAML', txt: 'TXT'
+      };
+
+      function detectLanguage(name = '', content = '') {
+        const ext = (name.toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+        const extMap = {
+          html: 'html', htm: 'html',
+          svg: 'xml', xml: 'xml',
+          css: 'css', scss: 'css', less: 'css',
+          js: 'js', mjs: 'js', cjs: 'js', ts: 'js', jsx: 'js', tsx: 'js',
+          json: 'json',
+          py: 'py',
+          md: 'md', markdown: 'md',
+          sql: 'sql',
+          sh: 'sh', bash: 'sh', zsh: 'sh',
+          yml: 'yaml', yaml: 'yaml',
+          txt: ''
+        };
+        if (ext && ext in extMap && extMap[ext]) return extMap[ext];
+
+        // Content sniffing fallback for .txt or extensionless files
+        const sample = content.slice(0, 1200).trimStart();
+        if (!sample) return 'txt';
+        if (/^<!doctype\s+html/i.test(sample) || /^<html[\s>]/i.test(sample)) return 'html';
+        if (/^<\?xml|<svg[\s>]/i.test(sample)) return 'xml';
+        if (/^(\{|\[)[\s\S]*("[^"]+"\s*:)/m.test(sample)) return 'json';
+        if (/^(import |export |const |let |var |function |class |async function )/m.test(sample)) return 'js';
+        if (/^(def |from |import |class\s+\w+\s*[:(])/m.test(sample) && !/;$/m.test(sample)) return 'py';
+        if (/^#!\/bin\/(ba|z)?sh/m.test(sample)) return 'sh';
+        if (/^#{1,3}\s+\S/m.test(sample) && /\n/.test(sample)) return 'md';
+        if (/^[a-z\-_.*#:]+\s*\{[^}]*:[^{}]+\}/im.test(sample)) return 'css';
+        return 'txt';
+      }
+
+      // Fast, XSS-safe single-pass regex highlighter
+      function highlightLine(raw, lang) {
+        if (!raw) return '\u200b';
+        const esc = escapeHtml(raw);
+        if (!state.syntaxEnabled || lang === 'txt') return esc;
+
+        if (lang === 'html' || lang === 'xml') {
+          return esc.replace(
+            /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z][\w:-]*)|([a-zA-Z_:][\w:.-]*)(=)(&quot;[^&]*&quot;|"[^"]*"|'[^']*')|(\/?&gt;)/g,
+            (m, cmt, tag, attr, eq, val, close) => {
+              if (cmt) return `<span class="tok-comment">${cmt}</span>`;
+              if (tag) return `<span class="tok-tag">${tag}</span>`;
+              if (attr) return `<span class="tok-attr">${attr}</span><span class="tok-punct">${eq}</span><span class="tok-string">${val}</span>`;
+              if (close) return `<span class="tok-tag">${close}</span>`;
+              return m;
+            }
+          );
         }
-        lineNumbers.innerHTML = lineHTML;
+
+        if (lang === 'css') {
+          return esc.replace(
+            /(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(--[\w-]+|[a-zA-Z-]+)(?=\s*:)|(#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|dvh|s|ms|deg)?\b)|(@[a-zA-Z-]+)|([{}:;,()])/g,
+            (m, cmt, str, prop, num, at, punct) => {
+              if (cmt) return `<span class="tok-comment">${cmt}</span>`;
+              if (str) return `<span class="tok-string">${str}</span>`;
+              if (prop) return `<span class="tok-prop">${prop}</span>`;
+              if (num) return `<span class="tok-number">${num}</span>`;
+              if (at) return `<span class="tok-keyword">${at}</span>`;
+              if (punct) return `<span class="tok-punct">${punct}</span>`;
+              return m;
+            }
+          );
+        }
+
+        if (lang === 'json') {
+          return esc.replace(
+            /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+            (m, str, colon, kw, num) => {
+              if (str) return colon ? `<span class="tok-prop">${str}</span>${colon}` : `<span class="tok-string">${str}</span>`;
+              if (kw) return `<span class="tok-keyword">${kw}</span>`;
+              if (num) return `<span class="tok-number">${num}</span>`;
+              return m;
+            }
+          );
+        }
+
+        if (lang === 'md') {
+          if (/^#{1,6}\s/.test(raw)) return `<span class="tok-keyword">${esc}</span>`;
+          if (/^&gt;\s?/.test(esc)) return `<span class="tok-comment">${esc}</span>`;
+          return esc
+            .replace(/(`[^`]+`)/g, '<span class="tok-string">$1</span>')
+            .replace(/(\*\*[^*]+\*\*)/g, '<span class="tok-prop">$1</span>');
+        }
+
+        // JS / Python / SQL / Shell / YAML generic clean highlighter
+        return esc.replace(
+          /(\/\/.*$|#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(const|let|var|function|return|if|else|for|while|switch|case|break|continue|async|await|try|catch|finally|throw|new|class|extends|import|from|export|default|def|elif|lambda|with|as|pass|yield|SELECT|FROM|WHERE|INSERT|UPDATE|DELETE|JOIN|ORDER BY|GROUP BY|true|false|null|undefined|None|True|False|this|self)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_$][\w$]*)(?=\s*\()/g,
+          (m, cmt, str, kw, num, fn) => {
+            if (cmt) return `<span class="tok-comment">${cmt}</span>`;
+            if (str) return `<span class="tok-string">${str}</span>`;
+            if (kw) return `<span class="tok-keyword">${kw}</span>`;
+            if (num) return `<span class="tok-number">${num}</span>`;
+            if (fn) return `<span class="tok-func">${fn}</span>`;
+            return m;
+          }
+        );
       }
 
-      // 同步行號捲動
-      editor.addEventListener('scroll', () => {
-        lineNumbers.scrollTop = editor.scrollTop;
-      });
+      // ============================================================
+      // 5. Safe Markdown Renderer (Offline, Zero-XSS)
+      // ============================================================
+      function renderMarkdownSafe(md) {
+        const lines = md.split('\n');
+        let html = '';
+        let inCode = false;
+        let inUl = false;
+        let inOl = false;
 
-      // 3. 即時統計與游標位置監聽
-      function updateEditorStats() {
-        const text = editor.value;
-        
-        // 字數統計 (支援中英文)
-        const charLen = text.length;
-        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-        
-        charCount.textContent = charLen;
-        wordCount.textContent = words;
+        const closeLists = () => {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+        };
 
-        // 游標行列位置
-        const cursorPos = editor.selectionStart;
-        const textBeforeCursor = text.substring(0, cursorPos);
-        const lines = textBeforeCursor.split('\n');
-        const currentLine = lines.length;
-        const currentCol = lines[lines.length - 1].length + 1;
+        const inlineFmt = (s) => {
+          let out = escapeHtml(s);
+          out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+          out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+          out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+          return out;
+        };
 
-        posLine.textContent = currentLine;
-        posCol.textContent = currentCol;
+        for (let line of lines) {
+          if (/^```/.test(line.trim())) {
+            closeLists();
+            if (!inCode) {
+              inCode = true;
+              html += '<pre><code>';
+            } else {
+              inCode = false;
+              html += '</code></pre>';
+            }
+            continue;
+          }
+          if (inCode) {
+            html += escapeHtml(line) + '\n';
+            continue;
+          }
+          if (/^---+$/.test(line.trim())) {
+            closeLists();
+            html += '<hr>';
+          } else if (/^###\s+(.*)/.test(line)) {
+            closeLists();
+            html += `<h3>${inlineFmt(RegExp.$1)}</h3>`;
+          } else if (/^##\s+(.*)/.test(line)) {
+            closeLists();
+            html += `<h2>${inlineFmt(RegExp.$1)}</h2>`;
+          } else if (/^#\s+(.*)/.test(line)) {
+            closeLists();
+            html += `<h1>${inlineFmt(RegExp.$1)}</h1>`;
+          } else if (/^>\s?(.*)/.test(line)) {
+            closeLists();
+            html += `<blockquote>${inlineFmt(RegExp.$1)}</blockquote>`;
+          } else if (/^\s*[-*]\s+(.*)/.test(line)) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += `<li>${inlineFmt(RegExp.$1)}</li>`;
+          } else if (/^\s*\d+\.\s+(.*)/.test(line)) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += `<li>${inlineFmt(RegExp.$1)}</li>`;
+          } else if (line.trim() === '') {
+            closeLists();
+          } else {
+            closeLists();
+            html += `<p>${inlineFmt(line)}</p>`;
+          }
+        }
+        closeLists();
+        if (inCode) html += '</code></pre>';
+        return `<div class="md-preview">${html}</div>`;
       }
 
-      // 4. 自動儲存機制 (LocalStorage)
-      function triggerAutoSave() {
+      // ============================================================
+      // 6. UI Helpers (Toast & Modal)
+      // ============================================================
+      function showToast(msg) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.18s, transform 0.18s';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(4px)';
+          setTimeout(() => el.remove(), 200);
+        }, 1700);
+      }
+
+      function askConfirm({ title, desc, confirmText = '確定', secondaryText = null }) {
+        return new Promise(resolve => {
+          modalTitle.textContent = title;
+          modalDesc.textContent = desc;
+          modalConfirm.textContent = confirmText;
+          if (secondaryText) {
+            modalSecondary.textContent = secondaryText;
+            modalSecondary.style.display = 'inline-flex';
+          } else {
+            modalSecondary.style.display = 'none';
+          }
+          confirmModal.classList.add('open');
+          modalResolve = resolve;
+        });
+      }
+
+      function closeModal(result) {
+        confirmModal.classList.remove('open');
+        if (modalResolve) {
+          const fn = modalResolve;
+          modalResolve = null;
+          fn(result);
+        }
+      }
+
+      modalCancel.addEventListener('click', () => closeModal('cancel'));
+      modalSecondary.addEventListener('click', () => closeModal('secondary'));
+      modalConfirm.addEventListener('click', () => closeModal('confirm'));
+      confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) closeModal('cancel'); });
+
+      // ============================================================
+      // 7. Persistence (IndexedDB + Legacy Migration)
+      // ============================================================
+      async function persistState() {
+        const tab = getActiveTab();
+        if (tab) {
+          const ta = getActiveTextarea();
+          tab.content = ta.value;
+          tab.cursorStart = ta.selectionStart;
+          tab.cursorEnd = ta.selectionEnd;
+          tab.scrollTop = isFastMode ? fastEditor.scrollTop : codeViewport.scrollTop;
+        }
+        const ok = await idb.set('app_state', state);
+        saveIndicator.classList.remove('unsaved');
+        saveStatus.textContent = ok ? '已存至 IndexedDB' : '已暫存於記憶體';
+      }
+
+      function scheduleSave() {
         saveIndicator.classList.add('unsaved');
-        saveStatus.textContent = '未儲存的變更...';
-        
-        clearTimeout(autoSaveTimeout);
-        autoSaveTimeout = setTimeout(() => {
-          localStorage.setItem('editor_content', editor.value);
-          localStorage.setItem('editor_filename', fileNameInput.value);
-          saveIndicator.classList.remove('unsaved');
-          saveStatus.textContent = '已自動備份到本地';
-        }, 1000);
+        saveStatus.textContent = '儲存中…';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persistState, 450);
       }
 
-      editor.addEventListener('input', () => {
-        updateLineNumbers();
-        updateEditorStats();
-        triggerAutoSave();
-      });
-
-      editor.addEventListener('keyup', updateEditorStats);
-      editor.addEventListener('click', updateEditorStats);
-
-      // 5. 檔案操作 (新建, 開啟, 儲存)
-      btnNew.addEventListener('click', () => {
-        if (editor.value.trim() !== '' && !confirm('確定要建立新檔案嗎？未下載的內容將被清空。')) {
+      async function loadState() {
+        await idb.open();
+        const saved = await idb.get('app_state');
+        if (saved && Array.isArray(saved.tabs) && saved.tabs.length > 0) {
+          state = { ...state, ...saved };
           return;
         }
-        editor.value = '';
-        fileNameInput.value = 'untitled.txt';
-        updateLineNumbers();
-        updateEditorStats();
-        triggerAutoSave();
-      });
 
-      btnOpen.addEventListener('click', () => fileInput.click());
+        // One-time migration from localStorage v2 or v1
+        const lsV2 = safeLS.get('pro_notes_state_v2');
+        if (lsV2) {
+          try {
+            const parsed = JSON.parse(lsV2);
+            if (parsed && Array.isArray(parsed.tabs) && parsed.tabs.length > 0) {
+              state = { ...state, ...parsed, theme: 'light' };
+              await idb.set('app_state', state);
+              return;
+            }
+          } catch { /* ignore */ }
+        }
 
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+        const legacyContent = safeLS.get('editor_content') || '';
+        const legacyName = safeLS.get('editor_filename') || 'untitled.txt';
+        const firstTab = createTab(legacyName, legacyContent, legacyContent);
+        state.tabs = [firstTab];
+        state.activeTabId = firstTab.id;
+      }
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          editor.value = event.target.result;
-          fileNameInput.value = file.name;
-          updateLineNumbers();
-          updateEditorStats();
-          triggerAutoSave();
+      // ============================================================
+      // 8. Rendering Engine (Accurate Wrapped Lines + Syntax + Fast Mode)
+      // ============================================================
+      function updateGutterWidth(lineCount) {
+        if (!state.showLineNumbers) {
+          document.documentElement.style.setProperty('--gutter-w', '0px');
+          return;
+        }
+        const digits = Math.max(2, String(lineCount).length);
+        const px = Math.round(digits * state.fontSize * 0.62 + 26);
+        document.documentElement.style.setProperty('--gutter-w', `${px}px`);
+      }
+
+      function decideMode(text) {
+        const lines = text.split('\n').length;
+        const shouldFast = text.length > FAST_MODE_BYTES || lines > FAST_MODE_LINES;
+        return { shouldFast, lines };
+      }
+
+      function renderOverlayEditor(text) {
+        const lines = text.split('\n');
+        const total = lines.length;
+        updateGutterWidth(total);
+        const curLine = text.substring(0, editor.selectionStart).split('\n').length;
+        const out = new Array(total);
+        let mode = activeLang;
+        const doHighlight = state.syntaxEnabled && activeLang !== 'txt';
+        const isHtml = activeLang === 'html';
+
+        for (let i = 0; i < total; i++) {
+          const raw = lines[i];
+          const lineNo = i + 1;
+          let lineLang = mode;
+          if (isHtml) {
+            if (/<style\b[^>]*>/i.test(raw)) {
+              lineLang = 'html';
+              if (!/<\/style>/i.test(raw)) mode = 'css';
+            } else if (/<\/style>/i.test(raw)) {
+              lineLang = 'html';
+              mode = 'html';
+            } else if (/<script\b[^>]*>/i.test(raw)) {
+              lineLang = 'html';
+              if (!/<\/script>/i.test(raw)) mode = 'js';
+            } else if (/<\/script>/i.test(raw)) {
+              lineLang = 'html';
+              mode = 'html';
+            }
+          }
+          const body = raw ? (doHighlight ? highlightLine(raw, lineLang) : escapeHtml(raw)) : '\u200b';
+          const cls = lineNo === curLine ? 'hl-line active-row' : 'hl-line';
+          out[i] = `<div class="${cls}"><span class="hl-ln">${lineNo}</span>${body}</div>`;
+        }
+        codeBackdrop.innerHTML = out.join('');
+      }
+
+      function renderFastGutter() {
+        if (!state.showLineNumbers) return;
+        const text = fastEditor.value;
+        const lines = text.split('\n');
+        const total = lines.length;
+        updateGutterWidth(total);
+
+        const rowH = state.fontSize * 1.68;
+        const scrollTop = fastEditor.scrollTop;
+        const viewH = fastEditor.clientHeight || 600;
+        const startIdx = Math.max(0, Math.floor(scrollTop / rowH) - 10);
+        const endIdx = Math.min(total, Math.ceil((scrollTop + viewH) / rowH) + 15);
+        const curLine = text.substring(0, fastEditor.selectionStart).split('\n').length;
+
+        let html = '';
+        for (let i = startIdx; i < endIdx; i++) {
+          const ln = i + 1;
+          html += `<div class="${ln === curLine ? 'active-row' : ''}">${ln}</div>`;
+        }
+        fastGutterInner.style.transform = `translateY(${startIdx * rowH - scrollTop}px)`;
+        fastGutterInner.innerHTML = html;
+      }
+
+      function syncEditorContent() {
+        const tab = getActiveTab();
+        if (!tab) return;
+
+        const text = tab.content;
+        activeLang = detectLanguage(tab.name, text);
+        langBadge.textContent = LANG_LABELS[activeLang] || 'TXT';
+
+        const { shouldFast } = decideMode(text);
+        isFastMode = shouldFast;
+        editorPane.classList.toggle('fast-mode', isFastMode);
+        fastBadge.style.display = isFastMode ? 'inline-flex' : 'none';
+
+        if (isFastMode) {
+          fastEditor.value = text;
+          renderFastGutter();
+        } else {
+          editor.value = text;
+          renderOverlayEditor(text);
+        }
+
+        updateStats();
+        if (state.viewMode !== 'edit') schedulePreview();
+      }
+
+      function scheduleEditorRender() {
+        clearTimeout(renderTimer);
+        renderTimer = setTimeout(() => {
+          const tab = getActiveTab();
+          if (!tab) return;
+          if (isFastMode) {
+            renderFastGutter();
+          } else {
+            renderOverlayEditor(editor.value);
+          }
+          if (state.viewMode !== 'edit') schedulePreview();
+        }, isFastMode ? 16 : (getActiveTextarea().value.length > 200000 ? 140 : (getActiveTextarea().value.length > 60000 ? 55 : 16)));
+      }
+
+      function updateStats() {
+        const ta = getActiveTextarea();
+        const text = ta.value;
+        charCount.textContent = text.length.toLocaleString();
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        wordCount.textContent = words.toLocaleString();
+
+        const before = text.substring(0, ta.selectionStart);
+        const parts = before.split('\n');
+        posLine.textContent = parts.length;
+        posCol.textContent = parts[parts.length - 1].length + 1;
+
+        if (!isFastMode) {
+          const prev = codeBackdrop.querySelector('.hl-line.active-row');
+          if (prev) prev.classList.remove('active-row');
+          const next = codeBackdrop.children[parts.length - 1];
+          if (next) next.classList.add('active-row');
+        }
+      }
+
+      // ============================================================
+      // 9. Live Preview Renderer
+      // ============================================================
+      function schedulePreview() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(updatePreview, 180);
+      }
+
+      function updatePreview() {
+        const tab = getActiveTab();
+        if (!tab) return;
+        const text = tab.content;
+        const lang = detectLanguage(tab.name, text);
+
+        if (lang === 'html' || lang === 'xml') {
+          previewIframe.style.display = 'block';
+          previewBody.style.display = 'none';
+          previewIframe.srcdoc = lang === 'xml'
+            ? `<!doctype html><html><body style="margin:16px;display:flex;justify-content:center;align-items:flex-start;">${text}</body></html>`
+            : text;
+          return;
+        }
+
+        previewIframe.style.display = 'none';
+        previewBody.style.display = 'block';
+
+        if (lang === 'md') {
+          previewBody.innerHTML = renderMarkdownSafe(text);
+        } else if (lang === 'json') {
+          try {
+            const parsed = JSON.parse(text);
+            const pretty = JSON.stringify(parsed, null, 2);
+            const colored = pretty.split('\n').map(l => highlightLine(l, 'json')).join('\n');
+            previewBody.innerHTML = `<div class="json-status ok">JSON 格式正確</div><pre class="preview-pre">${colored}</pre>`;
+          } catch (err) {
+            previewBody.innerHTML = `<div class="json-status err">語法錯誤：${escapeHtml(err.message)}</div><pre class="preview-pre">${escapeHtml(text)}</pre>`;
+          }
+        } else {
+          const colored = text.split('\n').slice(0, 1000).map(l => highlightLine(l, lang)).join('\n');
+          const truncated = text.split('\n').length > 1000 ? '\n\n…（僅顯示首 1,000 行）' : '';
+          previewBody.innerHTML = `<pre class="preview-pre">${colored}${escapeHtml(truncated)}</pre>`;
+        }
+      }
+
+      // ============================================================
+      // 10. Appearance & View Mode
+      // ============================================================
+      function applyAppearance() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0d1016' : '#f5f6f8');
+
+        mThemeToggle.innerHTML = state.theme === 'dark'
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="6.34" y1="17.66" x2="4.93" y2="19.07"/><line x1="19.07" y1="4.93" x2="17.66" y2="6.34"/></svg>'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+        document.documentElement.style.setProperty('--editor-font', state.isMono ? 'var(--font-mono)' : 'var(--font-sans)');
+        mBtnFont.classList.toggle('is-active', !state.isMono);
+
+        document.documentElement.style.setProperty('--editor-size', `${state.fontSize}px`);
+        mFontSizeLabel.textContent = String(Math.round(state.fontSize));
+
+        codeInner.classList.toggle('is-wrapped', state.wrapText);
+        fastEditor.classList.toggle('is-wrapped', state.wrapText);
+        mBtnWrap.classList.toggle('is-active', state.wrapText);
+
+        codeGutterBg.classList.toggle('hidden', !state.showLineNumbers);
+        codeBackdrop.classList.toggle('no-gutter', !state.showLineNumbers);
+        editor.classList.toggle('no-gutter', !state.showLineNumbers);
+        fastGutter.classList.toggle('hidden', !state.showLineNumbers);
+        mBtnLines.classList.toggle('is-active', state.showLineNumbers);
+
+        mBtnSyntax.classList.toggle('is-active', state.syntaxEnabled);
+
+        // View mode
+        workspace.classList.remove('mode-edit', 'mode-split', 'mode-preview');
+        workspace.classList.add(`mode-${state.viewMode}`);
+        viewSwitchBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === state.viewMode));
+        btnPreviewToggle.classList.toggle('is-active', state.viewMode === 'preview');
+
+        if (state.viewMode !== 'edit') updatePreview();
+      }
+
+      // ============================================================
+      // 11. Tabs (Click active tab or double-click to rename!)
+      // ============================================================
+      function renderTabs() {
+        tabsContainer.innerHTML = '';
+        state.tabs.forEach(tab => {
+          const lang = detectLanguage(tab.name, tab.content);
+          const el = document.createElement('div');
+          el.className = 'tab-item' + (tab.id === state.activeTabId ? ' active' : '');
+          el.setAttribute('role', 'tab');
+          el.setAttribute('aria-selected', String(tab.id === state.activeTabId));
+          el.dataset.id = tab.id;
+          el.title = `${tab.name}（再撳一次或雙擊改名）`;
+
+          const dotColor = LANG_COLORS[lang] || '#98a2b3';
+          const extDot = document.createElement('span');
+          extDot.className = 'tab-ext-dot';
+          extDot.style.background = dotColor;
+          el.appendChild(extDot);
+
+          const label = document.createElement('span');
+          label.className = 'tab-label';
+          label.textContent = tab.name;
+          el.appendChild(label);
+
+          if (isTabDirty(tab)) {
+            const dirty = document.createElement('span');
+            dirty.className = 'tab-dirty';
+            el.appendChild(dirty);
+          }
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'tab-close';
+          closeBtn.title = '關閉分頁';
+          closeBtn.setAttribute('aria-label', `關閉 ${tab.name}`);
+          closeBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeTab(tab.id);
+          });
+          el.appendChild(closeBtn);
+
+          el.addEventListener('click', () => {
+            if (state.activeTabId === tab.id) {
+              startInlineRename(tab.id, label);
+            } else {
+              switchTab(tab.id);
+            }
+          });
+
+          tabsContainer.appendChild(el);
+        });
+
+        const cur = getActiveTab();
+        if (cur) headerFileName.textContent = cur.name;
+
+        const activeEl = tabsContainer.querySelector('.tab-item.active');
+        if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      }
+
+      function startInlineRename(tabId, labelEl) {
+        const tab = state.tabs.find(t => t.id === tabId);
+        if (!tab) return;
+        const target = labelEl || tabsContainer.querySelector(`.tab-item[data-id="${tabId}"] .tab-label`);
+        if (!target) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'tab-rename-input';
+        input.value = tab.name;
+        target.replaceWith(input);
+        input.focus();
+        input.select();
+
+        let done = false;
+        const commit = () => {
+          if (done) return;
+          done = true;
+          const nextName = input.value.trim();
+          if (nextName && nextName !== tab.name) {
+            tab.name = nextName;
+            activeLang = detectLanguage(tab.name, tab.content);
+            langBadge.textContent = LANG_LABELS[activeLang] || 'TXT';
+            scheduleEditorRender();
+            scheduleSave();
+          }
+          renderTabs();
         };
-        reader.readAsText(file);
-        fileInput.value = ''; // 清空選擇器
-      });
 
-      btnSave.addEventListener('click', () => {
-        const text = editor.value;
-        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') commit();
+          else if (e.key === 'Escape') { done = true; renderTabs(); }
+        });
+      }
+
+      function saveCurrentCursor() {
+        const tab = getActiveTab();
+        if (!tab) return;
+        const ta = getActiveTextarea();
+        tab.content = ta.value;
+        tab.cursorStart = ta.selectionStart;
+        tab.cursorEnd = ta.selectionEnd;
+        tab.scrollTop = isFastMode ? fastEditor.scrollTop : codeViewport.scrollTop;
+      }
+
+      function switchTab(tabId) {
+        saveCurrentCursor();
+        state.activeTabId = tabId;
+        renderTabs();
+        syncEditorContent();
+        const tab = getActiveTab();
+        if (tab) {
+          requestAnimationFrame(() => {
+            const ta = getActiveTextarea();
+            ta.setSelectionRange(tab.cursorStart || 0, tab.cursorEnd || 0);
+            if (isFastMode) {
+              fastEditor.scrollTop = tab.scrollTop || 0;
+              renderFastGutter();
+            } else {
+              codeViewport.scrollTop = tab.scrollTop || 0;
+            }
+            updateStats();
+          });
+        }
+        persistState();
+      }
+
+      function addNewTab(name, content = '', savedContent = content) {
+        saveCurrentCursor();
+        const tab = createTab(name, content, savedContent);
+        state.tabs.push(tab);
+        state.activeTabId = tab.id;
+        renderTabs();
+        syncEditorContent();
+        getActiveTextarea().focus();
+        persistState();
+      }
+
+      function downloadTab(tab) {
+        const blob = new Blob([tab.content], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = fileNameInput.value || 'untitled.txt';
+        a.download = tab.name || 'untitled.txt';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-      });
-
-      // 6. 工具列設定 (換行, 字型, 縮放, 全螢幕, 主題)
-      btnToggleWrap.addEventListener('click', () => {
-        editor.classList.toggle('wrap-text');
-        btnToggleWrap.classList.toggle('btn-active');
-      });
-
-      btnToggleFont.addEventListener('click', () => {
-        isMonoFont = !isMonoFont;
-        document.documentElement.style.setProperty(
-          '--editor-font',
-          isMonoFont ? 'var(--font-mono)' : 'var(--font-sans)'
-        );
-        btnToggleFont.classList.toggle('btn-active', !isMonoFont);
-      });
-
-      btnZoomIn.addEventListener('click', () => {
-        if (currentFontSize < 36) {
-          currentFontSize += 2;
-          document.documentElement.style.setProperty('--editor-size', `${currentFontSize}px`);
-        }
-      });
-
-      btnZoomOut.addEventListener('click', () => {
-        if (currentFontSize > 10) {
-          currentFontSize -= 2;
-          document.documentElement.style.setProperty('--editor-size', `${currentFontSize}px`);
-        }
-      });
-
-      // 主題切換
-      function updateThemeIcon(theme) {
-        btnTheme.innerHTML = theme === 'dark' 
-          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"/></svg>'
-          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>';
+        tab.savedContent = tab.content;
+        renderTabs();
+        persistState();
+        showToast(`已下載 ${tab.name}`);
       }
 
-      btnTheme.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('editor_theme', newTheme);
-        updateThemeIcon(newTheme);
+      async function closeTab(tabId) {
+        saveCurrentCursor();
+        const idx = state.tabs.findIndex(t => t.id === tabId);
+        if (idx === -1) return;
+        const tab = state.tabs[idx];
+
+        if (isTabDirty(tab)) {
+          const res = await askConfirm({
+            title: `關閉「${tab.name}」？`,
+            desc: '此分頁有尚未下載的文字變更。你可以先下載儲存，或直接關閉。',
+            confirmText: '直接關閉',
+            secondaryText: '下載並關閉'
+          });
+          if (res === 'cancel') return;
+          if (res === 'secondary') downloadTab(tab);
+        }
+
+        state.tabs.splice(idx, 1);
+        if (state.tabs.length === 0) {
+          state.tabSeq = 1;
+          const fresh = createTab('untitled.txt', '', '');
+          state.tabs.push(fresh);
+          state.activeTabId = fresh.id;
+        } else if (state.activeTabId === tabId) {
+          state.activeTabId = state.tabs[Math.min(idx, state.tabs.length - 1)].id;
+        }
+        renderTabs();
+        syncEditorContent();
+        persistState();
+      }
+
+      // ============================================================
+      // 12. File Open (Single / Multiple / Drag & Drop)
+      // ============================================================
+      function openFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const text = typeof ev.target.result === 'string' ? ev.target.result : '';
+            const cur = getActiveTab();
+            if (
+              state.tabs.length === 1 &&
+              cur && cur.content === '' &&
+              cur.name === 'untitled.txt' &&
+              files.length === 1
+            ) {
+              cur.name = file.name;
+              cur.content = text;
+              cur.savedContent = text;
+              cur.cursorStart = 0;
+              cur.cursorEnd = 0;
+              cur.scrollTop = 0;
+              renderTabs();
+              syncEditorContent();
+              persistState();
+            } else {
+              addNewTab(file.name, text, text);
+            }
+            showToast(`已開啟 ${file.name}`);
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      // ============================================================
+      // 13. Events
+      // ============================================================
+      function onEditorInput(sourceTextarea) {
+        const tab = getActiveTab();
+        if (tab) {
+          const wasDirty = isTabDirty(tab);
+          tab.content = sourceTextarea.value;
+          const detected = detectLanguage(tab.name, tab.content);
+          if (detected !== activeLang) {
+            activeLang = detected;
+            langBadge.textContent = LANG_LABELS[activeLang] || 'TXT';
+            renderTabs();
+          } else if (wasDirty !== isTabDirty(tab)) {
+            renderTabs();
+          }
+
+          // Check fast mode transition
+          const { shouldFast } = decideMode(tab.content);
+          if (shouldFast !== isFastMode) {
+            const pos = sourceTextarea.selectionStart;
+            syncEditorContent();
+            const nextTa = getActiveTextarea();
+            nextTa.focus();
+            nextTa.setSelectionRange(pos, pos);
+            scheduleSave();
+            return;
+          }
+        }
+        updateStats();
+        scheduleEditorRender();
+        scheduleSave();
+      }
+
+      editor.addEventListener('input', () => onEditorInput(editor));
+      editor.addEventListener('keyup', updateStats);
+      editor.addEventListener('click', updateStats);
+
+      fastEditor.addEventListener('input', () => onEditorInput(fastEditor));
+      fastEditor.addEventListener('scroll', () => { renderFastGutter(); });
+      fastEditor.addEventListener('keyup', () => { updateStats(); renderFastGutter(); });
+      fastEditor.addEventListener('click', () => { updateStats(); renderFastGutter(); });
+
+      // Menu toggle via top-left app icon
+      function setMenuOpen(open) {
+        singleRowMenu.classList.toggle('open', open);
+        brandMenuBtn.classList.toggle('is-open', open);
+        brandMenuBtn.setAttribute('aria-expanded', String(open));
+      }
+      brandMenuBtn.addEventListener('click', () => setMenuOpen(!singleRowMenu.classList.contains('open')));
+      headerFileName.addEventListener('click', () => {
+        const tab = getActiveTab();
+        if (tab) startInlineRename(tab.id);
       });
 
-      // 全螢幕切換
-      btnFullscreen.addEventListener('click', () => {
+      btnAddTab.addEventListener('click', () => addNewTab());
+      btnOpen.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => { openFiles(e.target.files); fileInput.value = ''; });
+      btnSave.addEventListener('click', () => {
+        const tab = getActiveTab();
+        if (tab) { tab.content = getActiveTextarea().value; downloadTab(tab); }
+      });
+
+      viewSwitchBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.mode;
+          applyAppearance();
+          persistState();
+        });
+      });
+
+      btnPreviewToggle.addEventListener('click', () => {
+        state.viewMode = state.viewMode === 'preview' ? 'edit' : 'preview';
+        applyAppearance();
+        persistState();
+      });
+
+
+      mBtnCopy.addEventListener('click', async () => {
+        const text = getActiveTextarea().value;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const t = document.createElement('textarea');
+            t.value = text;
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand('copy');
+            t.remove();
+          }
+          showToast('已複製全部內容');
+        } catch {
+          showToast('複製失敗');
+        }
+        setMenuOpen(false);
+      });
+
+      mBtnWrap.addEventListener('click', () => {
+        state.wrapText = !state.wrapText;
+        applyAppearance();
+        scheduleEditorRender();
+        persistState();
+      });
+
+      mBtnLines.addEventListener('click', () => {
+        state.showLineNumbers = !state.showLineNumbers;
+        applyAppearance();
+        scheduleEditorRender();
+        persistState();
+      });
+
+      const toggleSyntax = () => {
+        state.syntaxEnabled = !state.syntaxEnabled;
+        applyAppearance();
+        scheduleEditorRender();
+        persistState();
+        showToast(state.syntaxEnabled ? '已開啟語法高亮' : '已關閉語法高亮');
+      };
+      mBtnSyntax.addEventListener('click', toggleSyntax);
+      langBadge.addEventListener('click', toggleSyntax);
+
+      mBtnFont.addEventListener('click', () => {
+        state.isMono = !state.isMono;
+        applyAppearance();
+        scheduleEditorRender();
+        persistState();
+      });
+
+      const changeZoom = (delta) => {
+        const next = Math.max(11, Math.min(28, Number((state.fontSize + delta).toFixed(1))));
+        if (next === state.fontSize) return;
+        state.fontSize = next;
+        applyAppearance();
+        scheduleEditorRender();
+        persistState();
+      };
+      mBtnZoomOut.addEventListener('click', () => changeZoom(-1));
+      mBtnZoomIn.addEventListener('click', () => changeZoom(1));
+
+      mThemeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyAppearance();
+        persistState();
+      });
+
+      mBtnFullscreen.addEventListener('click', () => {
+        setMenuOpen(false);
         if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(err => alert(`無法進入全螢幕: ${err.message}`));
+          document.documentElement.requestFullscreen?.().catch(() => showToast('此瀏覽器不支援全螢幕'));
         } else {
-          document.exitFullscreen();
+          document.exitFullscreen?.();
         }
       });
 
-      // 流動端選單展開/收起
-      mobileMenuToggle.addEventListener('click', () => {
-        mainToolbar.classList.toggle('open');
+      // Drag & Drop
+      let dragDepth = 0;
+      window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; dropOverlay.classList.add('active'); });
+      window.addEventListener('dragleave', (e) => { e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) dropOverlay.classList.remove('active'); });
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.remove('active');
+        if (e.dataTransfer?.files?.length) openFiles(e.dataTransfer.files);
       });
 
-      // 7. 搜尋與取代邏輯
-      btnSearch.addEventListener('click', () => {
-        searchBar.classList.toggle('active');
-        if (searchBar.classList.contains('active')) {
-          searchInput.focus();
-          performSearch();
-        }
-      });
+      // Search & Replace
+      function openSearch() {
+        searchBar.classList.add('active');
+        btnSearch.classList.add('is-active');
+        const ta = getActiveTextarea();
+        const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd);
+        if (sel && !sel.includes('\n')) searchInput.value = sel;
+        searchInput.focus();
+        searchInput.select();
+        performSearch(false);
+      }
 
-      btnCloseSearch.addEventListener('click', () => {
+      function closeSearch() {
         searchBar.classList.remove('active');
+        btnSearch.classList.remove('is-active');
+        getActiveTextarea().focus();
+      }
+
+      btnSearch.addEventListener('click', () => searchBar.classList.contains('active') ? closeSearch() : openSearch());
+      btnCloseSearch.addEventListener('click', closeSearch);
+      btnCaseToggle.addEventListener('click', () => {
+        caseSensitive = !caseSensitive;
+        btnCaseToggle.classList.toggle('is-active', caseSensitive);
+        performSearch(false);
       });
 
-      function performSearch() {
-        const query = searchInput.value;
-        if (!query) {
-          searchMatches = [];
-          currentMatchIndex = -1;
-          searchCount.textContent = '0/0';
-          return;
-        }
-
-        const text = editor.value;
+      function performSearch(focusTa = false) {
+        const q = searchInput.value;
         searchMatches = [];
-        let index = text.indexOf(query);
-        while (index !== -1) {
-          searchMatches.push(index);
-          index = text.indexOf(query, index + query.length);
+        currentMatchIndex = -1;
+        if (!q) { searchCount.textContent = '0/0'; return; }
+        const text = getActiveTextarea().value;
+        const hay = caseSensitive ? text : text.toLowerCase();
+        const needle = caseSensitive ? q : q.toLowerCase();
+        let i = hay.indexOf(needle);
+        while (i !== -1) {
+          searchMatches.push(i);
+          i = hay.indexOf(needle, i + needle.length);
         }
-
-        if (searchMatches.length > 0) {
+        if (searchMatches.length) {
           currentMatchIndex = 0;
-          highlightMatch();
+          highlightMatch(focusTa);
         } else {
-          currentMatchIndex = -1;
           searchCount.textContent = '0/0';
         }
       }
 
-      function highlightMatch() {
+      function highlightMatch(focusTa = true) {
         if (currentMatchIndex < 0 || currentMatchIndex >= searchMatches.length) return;
-        const matchPos = searchMatches[currentMatchIndex];
-        const queryLen = searchInput.value.length;
-        
-        editor.focus();
-        editor.setSelectionRange(matchPos, matchPos + queryLen);
+        const ta = getActiveTextarea();
+        const pos = searchMatches[currentMatchIndex];
+        if (focusTa) ta.focus();
+        ta.setSelectionRange(pos, pos + searchInput.value.length);
         searchCount.textContent = `${currentMatchIndex + 1}/${searchMatches.length}`;
+        updateStats();
+        if (isFastMode) renderFastGutter();
       }
 
-      searchInput.addEventListener('input', performSearch);
+      searchInput.addEventListener('input', () => performSearch(false));
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && searchMatches.length) {
+          e.preventDefault();
+          currentMatchIndex = e.shiftKey
+            ? (currentMatchIndex - 1 + searchMatches.length) % searchMatches.length
+            : (currentMatchIndex + 1) % searchMatches.length;
+          highlightMatch(true);
+        }
+      });
 
       btnSearchNext.addEventListener('click', () => {
-        if (searchMatches.length === 0) return;
+        if (!searchMatches.length) return;
         currentMatchIndex = (currentMatchIndex + 1) % searchMatches.length;
-        highlightMatch();
+        highlightMatch(true);
       });
 
       btnSearchPrev.addEventListener('click', () => {
-        if (searchMatches.length === 0) return;
+        if (!searchMatches.length) return;
         currentMatchIndex = (currentMatchIndex - 1 + searchMatches.length) % searchMatches.length;
-        highlightMatch();
+        highlightMatch(true);
       });
 
-      // 替換
       btnReplace.addEventListener('click', () => {
-        if (currentMatchIndex < 0 || searchMatches.length === 0) return;
-        const query = searchInput.value;
-        const replaceText = replaceInput.value;
+        if (currentMatchIndex < 0 || !searchMatches.length) return;
+        const ta = getActiveTextarea();
+        const q = searchInput.value;
         const start = searchMatches[currentMatchIndex];
-        
-        editor.value = editor.value.substring(0, start) + replaceText + editor.value.substring(start + query.length);
-        updateLineNumbers();
-        updateEditorStats();
-        triggerAutoSave();
-        performSearch();
+        ta.value = ta.value.slice(0, start) + replaceInput.value + ta.value.slice(start + q.length);
+        onEditorInput(ta);
+        performSearch(true);
       });
 
-      // 全部替換
       btnReplaceAll.addEventListener('click', () => {
-        const query = searchInput.value;
-        if (!query) return;
-        const replaceText = replaceInput.value;
-        editor.value = editor.value.split(query).join(replaceText);
-        updateLineNumbers();
-        updateEditorStats();
-        triggerAutoSave();
-        performSearch();
+        const q = searchInput.value;
+        if (!q) return;
+        const ta = getActiveTextarea();
+        const rep = replaceInput.value;
+        let count = 0;
+        if (caseSensitive) {
+          const parts = ta.value.split(q);
+          count = parts.length - 1;
+          ta.value = parts.join(rep);
+        } else {
+          const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          ta.value = ta.value.replace(re, () => { count++; return rep; });
+        }
+        onEditorInput(ta);
+        performSearch(false);
+        showToast(count > 0 ? `已替換 ${count} 處` : '找不到相符內容');
       });
 
-      // 8. 快速鍵支援 (Shortcuts)
+      // Keyboard Shortcuts
       window.addEventListener('keydown', (e) => {
-        // Ctrl+S / Cmd+S
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-          e.preventDefault();
-          btnSave.click();
+        const mod = e.ctrlKey || e.metaKey;
+        if (e.key === 'Escape') {
+          if (confirmModal.classList.contains('open')) closeModal('cancel');
+          else if (singleRowMenu.classList.contains('open')) setMenuOpen(false);
+          else if (searchBar.classList.contains('active')) closeSearch();
+          return;
         }
-        // Ctrl+O / Cmd+O
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+        if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); btnSave.click(); }
+        else if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); fileInput.click(); }
+        else if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); }
+        else if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); addNewTab(); }
+        else if (e.altKey && e.key.toLowerCase() === 'w') { e.preventDefault(); const t = getActiveTab(); if (t) closeTab(t.id); }
+        else if (e.key === 'Tab' && (document.activeElement === editor || document.activeElement === fastEditor)) {
           e.preventDefault();
-          btnOpen.click();
-        }
-        // Ctrl+F / Cmd+F
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
-          e.preventDefault();
-          searchBar.classList.add('active');
-          searchInput.focus();
-        }
-        // Tab 鍵插入空格 (而不是切換 Focus)
-        if (e.key === 'Tab' && document.activeElement === editor) {
-          e.preventDefault();
-          const start = editor.selectionStart;
-          const end = editor.selectionEnd;
-          editor.value = editor.value.substring(0, start) + "    " + editor.value.substring(end);
-          editor.selectionStart = editor.selectionEnd = start + 4;
-          updateEditorStats();
-          triggerAutoSave();
+          const ta = getActiveTextarea();
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          if (e.shiftKey) {
+            const lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
+            const prefix = ta.value.slice(lineStart, lineStart + 4);
+            const rem = prefix.startsWith('    ') ? 4 : (prefix.match(/^ +/)?.[0].length || 0);
+            if (rem > 0) {
+              ta.value = ta.value.slice(0, lineStart) + ta.value.slice(lineStart + rem);
+              ta.setSelectionRange(Math.max(lineStart, start - rem), Math.max(lineStart, end - rem));
+            }
+          } else {
+            ta.value = ta.value.slice(0, start) + '    ' + ta.value.slice(end);
+            ta.setSelectionRange(start + 4, start + 4);
+          }
+          onEditorInput(ta);
         }
       });
 
-      // 啟動初始化
-      init();
+      // Register PWA Service Worker (only on http/https origins)
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Boot
+      (async () => {
+        await loadState();
+        applyAppearance();
+        renderTabs();
+        syncEditorContent();
+      })();
     })();
   </script>
 </body>
