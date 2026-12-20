@@ -1,7 +1,7 @@
 {
-  "name": "記事本 — 離線多頁編輯器",
+  "name": "記事本",
   "short_name": "記事本",
-  "description": "支援多分頁、語法高亮、即時預覽同 IndexedDB 自動儲存嘅專業離線記事本。",
+  "description": "記事本",
   "lang": "zh-HK",
   "start_url": "./index.html",
   "scope": "./",
