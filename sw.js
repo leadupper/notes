@@ -1,5 +1,5 @@
 /* Service Worker — 記事本離線多頁編輯器 */
-const CACHE_NAME = 'pro-notes-pwa-v2';
+const CACHE_NAME = 'pro-notes-pwa-v6';
 const APP_SHELL = [
   './',
   './index.html',
